@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ApplyMate AI</title>
 <meta name="theme-color" content="#f3efe6">
-<meta name="claude:search" content="ApplyMate AI is a prototype resume assistant. After a demo sign-in, users keep a profile and skills, check resumes against job descriptions, and see history, estimated ATS scores, skills to learn and interview questions.">
+<meta name="claude:search" content="ApplyMate AI is a prototype resume assistant. After phone verification, users keep a prototype local profile and skills, check resumes against job descriptions, and see history, estimated ATS scores, skills to learn and interview questions.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,680&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -169,12 +169,28 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 <div id="root"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
-<script>
-const SK=["React","JavaScript","TypeScript","HTML","CSS","Node.js","Python","Java","C++","SQL","MongoDB","Git","REST API","Docker","AWS","Linux","Figma","Django","Machine Learning","Excel","Power BI","Communication","Teamwork"];
+  <!-- Firebase compat SDK: replace configuration values below with your Firebase Web app settings. -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script>
+  const firebaseConfig = {
+    apiKey: "REPLACE_WITH_FIREBASE_API_KEY",
+    authDomain: "REPLACE_WITH_PROJECT_ID.firebaseapp.com",
+    projectId: "REPLACE_WITH_PROJECT_ID",
+    appId: "REPLACE_WITH_FIREBASE_APP_ID"
+  };
+  const firebaseReady = !Object.values(firebaseConfig).some(v=>v.startsWith('REPLACE_WITH'));
+  let auth = null;
+  if(firebaseReady && typeof firebase !== 'undefined') {
+    firebase.initializeApp(firebaseConfig);
+    auth = firebase.auth();
+    auth.useDeviceLanguage();
+  }
+  const SK=["React","JavaScript","TypeScript","HTML","CSS","Node.js","Python","Java","C++","SQL","MongoDB","Git","REST API","Docker","AWS","Linux","Figma","Django","Machine Learning","Excel","Power BI","Communication","Teamwork"];
 const $=i=>document.getElementById(i),root=$("root");
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const has=(t,w)=>new RegExp("(^|[^a-z0-9])"+w.replace(/[.+]/g,"\\$&")+"s?(?![a-z0-9+])","i").test(t);
-let db={name:"",email:"",phone:"",skills:"",history:[]},view="home",code="";
+let db={name:"",email:"",phone:"",skills:"",history:[]},view="home";
 try{db=JSON.parse(localStorage.getItem("applymate"))||db}catch(e){}
 const save=()=>{try{localStorage.setItem("applymate",JSON.stringify(db))}catch(e){}};
 
@@ -193,33 +209,58 @@ function welcome(){
   $("b").onclick=login;
 }
 
-function login(){
-  root.innerHTML=`<div class="center pop">
-    <button class="text-btn" id="to-welcome">← Back</button>
-    <div class="card">
-      <p class="eyebrow">Sign in</p>
-      <h2>Use your phone and email</h2>
-      <p class="hint">Enter the number where you want the one-time code.</p>
-      <label>Phone number<span class="phone-field"><span>+91</span><input id="p" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10 digits"></span></label>
-      <label>Email ID<input id="e" type="email" autocomplete="email"></label>
-      <button class="primary" id="s">Send OTP</button>
-      <div id="m" aria-live="polite"></div>
-    </div>
-  </div>`;
-  $("to-welcome").onclick=welcome;
-  $("s").onclick=()=>{
-    const p=$("p").value.replace(/\D/g,""),e=$("e").value.trim();
-    if(p.length<10||!/^\S+@\S+\.\S+$/.test(e)){$("m").textContent="Enter a 10-digit phone number and a valid email.";return}
-    code=String(Math.floor(100000+Math.random()*900000));
-    $("m").innerHTML=`<p class="note">Demo mode: no message is sent. Your OTP is <strong>${code}</strong>.</p><label>OTP<input id="o" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label><button class="primary" id="v">Sign in</button><p id="x"></p>`;
-    $("v").onclick=()=>{
-      if($("o").value!==code){$("x").textContent="That OTP does not match. Check it and try again.";return}
-      if(db.email&&db.email!==e)db={name:"",skills:"",history:[]};
-      db.email=e;db.phone=p;save();view="home";db.registered?app():register();
+  function login(){
+    root.innerHTML=`<div class="center pop">
+      <button class="text-btn" id="to-welcome">← Back</button>
+      <div class="card">
+        <p class="eyebrow">Sign in</p><h2>Verify your phone</h2>
+        <p class="hint">We'll send a real SMS verification code using Firebase. Standard SMS charges or service limits may apply.</p>
+        <label>Phone number<span class="phone-field"><span>+91</span><input id="p" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="10 digits" maxlength="10"></span></label>
+        <label>Email (profile contact only, not verified)<input id="e" type="email" autocomplete="email"></label>
+        <div id="recaptcha-container" style="margin-bottom:14px"></div>
+        <button type="button" class="primary" id="s">Send OTP</button>
+        <div id="m" aria-live="polite"></div>
+      </div></div>`;
+    $("to-welcome").onclick=welcome;
+    const m=$("m"),send=$("s");
+    if(!auth) {
+      m.textContent="Firebase is not configured yet. Add your Firebase Web app configuration to index.html, enable Phone sign-in, then publish again.";
+      send.disabled=true; return;
+    }
+    let verifier;
+    try {
+      verifier=new firebase.auth.RecaptchaVerifier('recaptcha-container', {size:'normal'});
+      verifier.render().catch(err=> {m.textContent="reCAPTCHA error: "+err.message; send.disabled=true;});
+    } catch(err) {m.textContent="Could not initialise verification: "+err.message;send.disabled=true;return;}
+    send.onclick=async()=>{
+      const phone=$("p").value.replace(/\D/g,""),email=$("e").value.trim();
+      if(!/^[6-9]\d{9}$/.test(phone) || !/^\S+@\S+\.\S+$/.test(email)) {
+        m.textContent="Enter a valid 10-digit Indian mobile number and your email.";return;
+      }
+      send.disabled=true; m.textContent="Sending SMS...";
+      try {
+        const confirmation=await auth.signInWithPhoneNumber('+91'+phone,verifier);
+        m.innerHTML=`<p class="note">SMS sent. Enter the code delivered to your phone.</p>
+          <label>OTP<input id="o" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6-digit code"></label>
+          <button type="button" class="primary" id="v">Verify OTP</button><p id="x" aria-live="polite"></p>`;
+        $("v").onclick=async()=>{
+          const otp=$("o").value.trim();
+          if(!/^\d{6}$/.test(otp)) {$("x").textContent="Enter the six-digit SMS code.";return;}
+          $("v").disabled=true; $("x").textContent="Verifying...";
+          try {
+            const result=await confirmation.confirm(otp);
+            const verified=result.user.phoneNumber;
+            // Browser storage is prototype-only; replace with authenticated database records before public launch.
+            if(db.phone && '+91'+db.phone!==verified) db={name:"",skills:"",history:[]};
+            db.phone=phone; db.email=email; save();view="home";
+            db.registered?app():register();
+          } catch(err) {$("x").textContent="Verification failed: "+err.message;$("v").disabled=false;}
+        };
+      } catch(err) {
+        m.textContent="Could not send OTP: "+err.message+". Check Firebase settings and reCAPTCHA, then reload the page to retry.";
+      } finally { send.disabled=false; }
     };
-  };
-}
-
+  }
 function register(){
   let step=0;
   const d={name:db.name||"",degree:"",college:"",year:"",skills:"",quals:"",linkedin:"",github:""};
@@ -251,7 +292,7 @@ function old(){if(db.education&&!db.degree){const a=db.education.split(",");db.d
 
 function app(){
   root.innerHTML=`<div class="app"><aside><strong class="logo"><span class="mark">A</span> ApplyMate</strong>${[["home","Home"],["profile","Profile"],["history","History ("+db.history.length+")"],["new","New application"],["out","Sign out"]].map(([k,l])=>`<button type="button" class="nav-btn" data-v="${k}" ${k===view?'aria-current="page"':""}>${l}</button>`).join("")}</aside><main id="main"></main></div>`;
-  root.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{if(b.dataset.v==="out"){view="home";welcome()}else{view=b.dataset.v;app()}});
+  root.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{if(b.dataset.v==="out"){if(auth)auth.signOut();view="home";welcome()}else{view=b.dataset.v;app()}});
   pages[view]();
 }
 
