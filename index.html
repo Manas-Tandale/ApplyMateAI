@@ -61,6 +61,7 @@ progress{width:100%;height:10px;accent-color:var(--blue)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-firestore-compat.js"></script>
 <script>
 // Paste your Firebase web config here. While apiKey is empty the page runs in demo mode.
 const firebaseConfig={apiKey:"AIzaSyC8B4t6SPA0Y3PuOLl_lpiTYgGeHtbqrig",authDomain:"applymateai-45823.firebaseapp.com",projectId:"applymateai-45823",appId:"1:98539760873:web:1a6a4a4ba8be3eb7f5d478"}
@@ -73,7 +74,9 @@ const list=t=>String(t||"").split(",").map(x=>x.trim()).filter(Boolean);
 const pool=()=>[...new Map([...SK,...list(db.skills)].map(x=>[x.toLowerCase(),x])).values()];
 let db={name:"",email:"",phone:"",skills:"",history:[]},view="home",code="";
 try{db=JSON.parse(localStorage.getItem("applymate"))||db}catch(e){}
-const save=()=>{try{localStorage.setItem("applymate",JSON.stringify(db))}catch(e){}};
+const fs=auth?firebase.firestore():null;
+const save=()=>{try{localStorage.setItem("applymate",JSON.stringify(db))}catch(e){}
+if(fs&&auth.currentUser)fs.collection("users").doc(auth.currentUser.uid).set(JSON.parse(JSON.stringify(db))).catch(e=>console.error(e))};
 function welcome(){const k=["React","JavaScript","SQL","Git","REST API"];
 root.innerHTML=`<div class="wrap pop"><div class="split"><div><p>ApplyMate AI</p><h1 class="brand">Make every resume fit the job.</h1><p>Check your resume against a job description, see what is missing and prepare for the interview.</p><button id="b">Get started</button></div>
 <div><div class="sheet"><strong>Example: Frontend Intern</strong><div class="ring" id="r">40</div><div class="bar" style="width:90%"></div><div class="bar" style="width:70%"></div><div class="bar" style="width:80%"></div>${k.map(x=>`<span class="kw">${x}</span>`).join("")}</div></div></div>
@@ -81,7 +84,10 @@ root.innerHTML=`<div class="wrap pop"><div class="split"><div><p>ApplyMate AI</p
 $("b").onclick=login;
 let i=0;const r=$("r"),kw=root.querySelectorAll(".kw"),show=n=>{r.textContent=n;r.style.setProperty("--p",n)};show(40);
 const t=setInterval(()=>{if(!r.isConnected){clearInterval(t);return}i=(i+1)%8;kw.forEach((e,j)=>e.classList.toggle("on",j<i));show(40+Math.min(i,5)*10)},700)}
-function enter(e){if(db.email&&db.email!==e)db={name:"",skills:"",history:[]};db.email=e;delete db.phone;save();view="home";db.registered?app():register()}
+async function enter(e){if(db.email&&db.email!==e)db={name:"",skills:"",history:[]};
+if(fs){try{const s=await fs.collection("users").doc(auth.currentUser.uid).get();if(s.exists)db=s.data()}
+catch(x){$("m").textContent="Could not load your data: "+x.message;return}}
+db.email=e;delete db.phone;save();view="home";db.registered?app():register()}
 function login(){root.innerHTML=`<div class="center card pop"><h2>Sign in or create an account</h2><label>Email ID<input id="e" type="email" autocomplete="email"></label><label>Password<input id="pw" type="password" autocomplete="current-password"></label><button id="in">Sign in</button> <button id="up" class="chip">Create account</button> <button id="fp" class="chip">Forgot password</button><p id="m" aria-live="polite">${auth?"":"Demo mode: no account is created and no email is sent. Do not use a real password."}</p></div>`;
 const say=t=>$("m").textContent=t;
 const creds=()=>{const e=$("e").value.trim().toLowerCase(),w=$("pw").value;if(!/^\S+@\S+\.\S+$/.test(e)||w.length<6){say("Enter a valid email and a password of at least 6 characters.");return}return[e,w]};
