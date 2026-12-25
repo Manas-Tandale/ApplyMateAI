@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ATS Keyword Scanner</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1>ATS Keyword Scanner</h1>
+    <div class="stats">
+      <p><b id="total">0</b>keywords</p>
+      <p><b id="percent">–</b>resume match</p>
+      <p><b id="missingCount">–</b>missing</p>
+    </div>
+  </header>
+  <main>
+    <button id="scan" class="primary">Scan Job Description</button>
+    <p id="loading" hidden><span class="spinner"></span>Scanning page…</p>
+    <p id="message" role="alert" hidden></p>
+    <label for="job">Job description</label>
+    <textarea id="job" rows="5" placeholder="Scan the page, or paste the job description here."></textarea>
+    <button id="analyze">Analyze text</button>
+
+    <div id="results" hidden>
+      <div id="categories"></div>
+      <div class="row">
+        <button id="copy">Copy all</button>
+        <button id="download">Download .txt</button>
+      </div>
+      <details><summary>Highlighted job description</summary><div id="preview"></div></details>
+      <section>
+        <h2>Compare with your resume</h2>
+        <textarea id="resume" rows="5" aria-label="Resume text" placeholder="Paste your resume text or skills."></textarea>
+        <button id="compare" class="primary">Check match</button>
+        <div id="matchResult" hidden>
+          <progress id="bar" max="100" value="0"></progress>
+          <h3>Missing keywords</h3><div id="missing" class="chips"></div>
+          <h3>Matched keywords</h3><div id="matched" class="chips"></div>
+        </div>
+      </section>
+    </div>
+    <button id="clear">Clear all</button>
+  </main>
+  <script src="keywords.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
