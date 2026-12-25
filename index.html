@@ -56,6 +56,9 @@ progress{width:100%;height:10px;accent-color:var(--blue)}
 .drop:hover,.drop.over{border-color:var(--blue)}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .5s ease both}}
 @keyframes pop{from{opacity:0;transform:translateY(14px)}}
+.tabs{display:flex;gap:8px}.tabs button{flex:1}
+.pw{position:relative}.pw input{padding-right:52px}
+.pw button{position:absolute;right:4px;top:11px;background:none;border:0;color:var(--mute);padding:6px 10px}
 </style></head><body><div id="root"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
@@ -75,29 +78,37 @@ const pool=()=>[...new Map([...SK,...list(db.skills)].map(x=>[x.toLowerCase(),x]
 let db={name:"",email:"",phone:"",skills:"",history:[]},view="home",code="";
 try{db=JSON.parse(localStorage.getItem("applymate"))||db}catch(e){}
 const fs=auth?firebase.firestore():null;
+let cloudOk=true;
 const save=()=>{try{localStorage.setItem("applymate",JSON.stringify(db))}catch(e){}
-if(fs&&auth.currentUser)fs.collection("users").doc(auth.currentUser.uid).set(JSON.parse(JSON.stringify(db))).catch(e=>console.error(e))};
+if(cloudOk&&fs&&auth.currentUser)fs.collection("users").doc(auth.currentUser.uid).set(JSON.parse(JSON.stringify(db))).catch(e=>console.error(e))};
 function welcome(){const k=["React","JavaScript","SQL","Git","REST API"];
 root.innerHTML=`<div class="wrap pop"><div class="split"><div><p>ApplyMate AI</p><h1 class="brand">Make every resume fit the job.</h1><p>Check your resume against a job description, see what is missing and prepare for the interview.</p><button id="b">Get started</button></div>
 <div><div class="sheet"><strong>Example: Frontend Intern</strong><div class="ring" id="r">40</div><div class="bar" style="width:90%"></div><div class="bar" style="width:70%"></div><div class="bar" style="width:80%"></div>${k.map(x=>`<span class="kw">${x}</span>`).join("")}</div></div></div>
 <h2>How ApplyMate works</h2><div class="tiles">${[["1. Build your profile","Add education, skills and links once."],["2. Add a job","Paste the description and upload your resume."],["3. See your score","Find the skills that are missing."],["4. Get ready","Practise questions for that job."]].map(([h,t])=>`<div class="card tile"><h3>${h}</h3><p>${t}</p></div>`).join("")}</div></div>`;
-$("b").onclick=login;
+$("b").onclick=()=>{const u=auth&&auth.currentUser;u&&u.emailVerified?enter(u.email):login()};
 let i=0;const r=$("r"),kw=root.querySelectorAll(".kw"),show=n=>{r.textContent=n;r.style.setProperty("--p",n)};show(40);
 const t=setInterval(()=>{if(!r.isConnected){clearInterval(t);return}i=(i+1)%8;kw.forEach((e,j)=>e.classList.toggle("on",j<i));show(40+Math.min(i,5)*10)},700)}
-async function enter(e){if(db.email&&db.email!==e)db={name:"",skills:"",history:[]};
+async function enter(e){cloudOk=true;if(db.email&&db.email!==e)db={name:"",skills:"",history:[]};
 if(fs){try{const s=await fs.collection("users").doc(auth.currentUser.uid).get();if(s.exists)db=s.data()}
-catch(x){$("m").textContent="Could not load your data: "+x.message;return}}
+catch(x){console.error(x);cloudOk=false}}
 db.email=e;delete db.phone;save();view="home";db.registered?app():register()}
-function login(){root.innerHTML=`<div class="center card pop"><h2>Sign in or create an account</h2><label>Email ID<input id="e" type="email" autocomplete="email"></label><label>Password<input id="pw" type="password" autocomplete="current-password"></label><button id="in">Sign in</button> <button id="up" class="chip">Create account</button> <button id="fp" class="chip">Forgot password</button><p id="m" aria-live="polite">${auth?"":"Demo mode: no account is created and no email is sent. Do not use a real password."}</p></div>`;
-const say=t=>$("m").textContent=t;
-const creds=()=>{const e=$("e").value.trim().toLowerCase(),w=$("pw").value;if(!/^\S+@\S+\.\S+$/.test(e)||w.length<6){say("Enter a valid email and a password of at least 6 characters.");return}return[e,w]};
-const fail=x=>say(x.code==="auth/email-already-in-use"?"This email already has an account. Choose Sign in.":x.code==="auth/invalid-credential"?"Email or password is incorrect.":"That did not work: "+x.message);
-$("in").onclick=async()=>{const c=creds();if(!c)return;if(!auth){enter(c[0]);return}
-try{const{user}=await auth.signInWithEmailAndPassword(...c);if(!user.emailVerified){await user.sendEmailVerification();await auth.signOut();say("Verify your email first. We sent a new link; check your inbox and spam.");return}enter(c[0])}catch(x){fail(x)}};
-$("up").onclick=async()=>{const c=creds();if(!c)return;if(!auth){say("Demo: a verification link would be emailed now. Choose Sign in to continue.");return}
-try{const{user}=await auth.createUserWithEmailAndPassword(...c);await user.sendEmailVerification();await auth.signOut();say("Account created. Open the link in your email, then sign in.")}catch(x){fail(x)}};
-$("fp").onclick=async()=>{const e=$("e").value.trim();if(!e){say("Enter your email ID first.");return}if(!auth){say("Demo mode: password reset needs Firebase.");return}
-try{await auth.sendPasswordResetEmail(e);say("If that account exists, a reset link has been sent.")}catch(x){fail(x)}}}
+const EYE=off=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${off?'<path d="M4 4l16 16"/>':""}</svg>`;
+function login(mode){const up=mode==="up";
+root.innerHTML=`<div class="center card pop"><div class="tabs"><button id="tl" class="chip" aria-pressed="${!up}">Login</button><button id="ts" class="chip" aria-pressed="${up}">Sign up</button></div><h2>${up?"Create your account":"Welcome back"}</h2><label>Email ID<input id="e" type="email" autocomplete="email"></label><label for="pw">Password</label><div class="pw"><input id="pw" type="password" autocomplete="${up?"new-password":"current-password"}"><button id="eye" type="button" aria-label="Show password">${EYE(false)}</button></div><button id="go">${up?"Sign up":"Login"}</button> <button id="fp" class="chip">Forgot password?</button><p id="m" aria-live="polite">${auth?"":"Demo mode: no email is sent."}</p></div>`;
+const say=t=>{if($("m"))$("m").textContent=t};
+const errors={"auth/email-already-in-use":"This email already has an account. Choose Login.","auth/invalid-credential":"Email or password is incorrect. New here? Choose Sign up.","auth/invalid-email":"That email ID is not valid.","auth/weak-password":"Choose a longer password.","auth/too-many-requests":"Too many attempts. Wait a few minutes and try again.","auth/unauthorized-domain":"This website is not in Firebase Authorized domains.","auth/operation-not-allowed":"Enable Email/Password sign-in in Firebase."};
+const fail=x=>say(errors[x.code]||"That did not work: "+x.message);
+const email=()=>$("e").value.trim().toLowerCase();
+$("tl").onclick=()=>login("in");$("ts").onclick=()=>login("up");
+$("eye").onclick=()=>{const show=$("pw").type==="password";$("pw").type=show?"text":"password";$("eye").innerHTML=EYE(show);$("eye").setAttribute("aria-label",show?"Hide password":"Show password")};
+const submit=async()=>{const e=email(),w=$("pw").value;if(!/^\S+@\S+\.\S+$/.test(e)||w.length<6){say("Enter a valid email and a password of at least 6 characters.");return}
+if(!auth){enter(e);return}$("go").disabled=true;say("Please wait...");
+try{if(up){const{user}=await auth.createUserWithEmailAndPassword(e,w);await user.sendEmailVerification();await auth.signOut();login("in");$("e").value=e;$("m").textContent="Account created. Open the verification link sent to "+e+" (check spam), then log in."}
+else{const{user}=await auth.signInWithEmailAndPassword(e,w);if(!user.emailVerified){await user.sendEmailVerification();await auth.signOut();say("Verify your email first. We sent a new link; check spam too.")}else await enter(e)}}
+catch(x){fail(x)}if($("go"))$("go").disabled=false};
+$("go").onclick=submit;$("e").onkeydown=$("pw").onkeydown=k=>{if(k.key==="Enter"&&!$("go").disabled)submit()};
+$("fp").onclick=async()=>{const e=email();if(!e){say("Enter your email ID above, then choose Forgot password.");$("e").focus();return}if(!auth){say("Password reset needs Firebase.");return}
+try{await auth.sendPasswordResetEmail(e);say("If an account exists for "+e+", a reset link has been sent. Check spam, set a new password, then log in.")}catch(x){fail(x)}}}
 function register(){let step=0;const d={name:db.name||"",degree:"",college:"",year:"",skills:"",quals:"",linkedin:"",github:""};
 const steps=[["","What’s your name?",[["name","Full name"]]],["","Where did you study?",[["degree","Degree or course"],["college","College"],["year","Passing year"]]],["","What are your skills?",[["skills","Tap below or type, separated by commas"]]],["","Qualifications and links",[["quals","Certifications (optional)"],["linkedin","LinkedIn link (optional)"],["github","GitHub link (optional)"]]]];
 const draw=()=>{const [icon,title,fields]=steps[step];
@@ -112,7 +123,7 @@ draw()}
 const F=[["name","Full name"],["degree","Degree"],["college","College"],["year","Passing year"],["skills","Skills (comma separated)"],["quals","Certifications"],["linkedin","LinkedIn"],["github","GitHub"]];
 function old(){if(db.education&&!db.degree){const a=db.education.split(",");db.degree=a[0]||"";db.college=(a[1]||"").trim();db.year=(a[2]||"").trim()}}
 function app(){root.innerHTML=`<div class="app"><aside><strong>ApplyMate AI</strong>${[["home","Home"],["profile","Profile"],["history","History ("+db.history.length+")"],["new","New application"],["out","Sign out"]].map(([k,l])=>`<button data-v="${k}" ${k===view?'aria-current="page"':""}>${l}</button>`).join("")}</aside><main id="main"></main></div>`;
-root.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{if(b.dataset.v==="out"){if(auth)auth.signOut();view="home";welcome()}else{view=b.dataset.v;app()}});pages[view]()}
+root.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{if(b.dataset.v==="out"){if(auth)auth.signOut();view="home";welcome()}else{view=b.dataset.v;app()}});pages[view]();if(!cloudOk)$("main").insertAdjacentHTML("afterbegin",'<p class="card">Your online data could not be loaded. Changes are saved only in this browser for now.</p>')}
 const pages={
 home(){old();const best=Math.max(0,...db.history.map(h=>h.score)),parts=["name","degree","college","year","skills","quals","linkedin","github"],pc=Math.round(100*parts.filter(k=>db[k]&&db[k]!=="None").length/parts.length);
 const Q=["Describe a project you are proud of.","What did you learn from a recent mistake?","How do you learn a new skill?","Tell me about working in a team.","Why should we hire you?"],q=Q[new Date().getDate()%Q.length];
