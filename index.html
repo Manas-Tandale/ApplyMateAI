@@ -120,25 +120,27 @@ try{r=await askAI(`You write truthful ATS-friendly resumes. Use ONLY facts in PR
 btn.disabled=false;
 const arr=v=>Array.isArray(v)?v.map(String):[];
 const asked=r&&arr(r.required).length?arr(r.required):pool().filter(s=>has(jd,s));
-if(!asked.length){$("mm").textContent="No skills found in this description. Paste the full text.";return}
-$("mm").textContent=r?"Check every line before you use it.":"AI is not available, so this is a basic resume. Reason: "+why;
+if(!asked.length){if($("mm"))$("mm").textContent="No skills found in this description. Paste the full text.";return}
+if($("mm"))$("mm").textContent=r?"Check every line before you use it.":"AI is not available, so this is a basic resume. Reason: "+why;
 const mine=list(db.skills),skills=[...mine].sort((a,b)=>asked.some(s=>has(b,s))-asked.some(s=>has(a,s)));
-const sec=[["SUMMARY",[r&&r.summary?String(r.summary):`${db.degree||"Candidate"}${db.college?" from "+db.college:""}, applying for ${job}.`]],["SKILLS",[skills.join(", ")]],["EXPERIENCE",r?arr(r.experience):lines(db.exp)],["PROJECTS",r?arr(r.projects):lines(db.projects)],["EDUCATION",[[db.degree,db.college,db.year].filter(Boolean).join(", ")]],["CERTIFICATIONS",lines(db.quals)]].filter(x=>x[1].join("").trim());
+const sec=[["SUMMARY",[r&&r.summary?String(r.summary):`${db.degree||"Candidate"}${db.college?" from "+db.college:""}, applying for ${job}.`]],["SKILLS",[skills.join(", ")]],["EXPERIENCE",r?arr(r.experience):lines(db.exp)],["PROJECTS",r?arr(r.projects):lines(db.projects)],["LEARNING GOALS",[asked.filter(s=>!has(db.skills,s)).join(", ")]],["EDUCATION",[[db.degree,db.college,db.year].filter(Boolean).join(", ")]],["CERTIFICATIONS",lines(db.quals)]].filter(x=>x[1].join("").trim());
 const text=[db.name,[db.email,db.phone,db.linkedin,db.github].filter(Boolean).join(" | "),...sec.flatMap(([h,l])=>["",h,...l])].join("\n");
-result(job,asked,text)}}
-function result(job,asked,text){$("res").innerHTML=`<div id="gaps"></div><div id="pv" class="paper"></div><details><summary>Edit resume text</summary><textarea id="rt" rows="18"></textarea></details><button id="dl">Download PDF</button> <button id="ats" class="chip">Check ATS score</button><div id="sc" aria-live="polite"></div>`;
-$("rt").value=text;let h=null;
+db.draft={id:Date.now(),job,jd,asked,text};save();result()}
+if(db.draft){$("mj").value=db.draft.job;$("md").value=db.draft.jd;result()}}
+function result(){const d=db.draft;if(!d||!$("res"))return;const{job,asked}=d;
+const missing=asked.filter(s=>!has(db.skills,s));
+$("res").innerHTML=`<div class="tabs"><button id="t1" class="chip" aria-pressed="true">Resume</button><button id="t2" class="chip" aria-pressed="false">Missing skills (${missing.length})</button><button id="cl" class="chip">Close</button></div>
+<div id="v1"><div id="pv" class="paper"></div><details><summary>Edit resume text</summary><textarea id="rt" rows="18"></textarea></details><button id="dl">Download PDF</button> <button id="ats" class="chip">Check ATS score</button><div id="sc" aria-live="polite"></div></div>
+<div id="v2" hidden><h3>Prepare these for ${esc(job)}</h3>${missing.map(s=>`<div class="card"><h3>${esc(s)}</h3><p>Learn the basics, build one small project that uses ${esc(s)}, then practise explaining it. Once you can, add it to your skills in Profile.</p></div>`).join("")||"<p>Your profile covers every skill found in this job description.</p>"}</div>`;
+$("rt").value=d.text;
+const tab=n=>{$("v1").hidden=n!==1;$("v2").hidden=n!==2;$("t1").setAttribute("aria-pressed",n===1);$("t2").setAttribute("aria-pressed",n===2)};
+$("t1").onclick=()=>tab(1);$("t2").onclick=()=>tab(2);
+$("cl").onclick=()=>{delete db.draft;save();$("res").innerHTML="";$("mj").value=$("md").value=$("mm").textContent=""};
 const preview=()=>{$("pv").innerHTML=$("rt").value.split("\n").map((l,i)=>i===0?`<h2>${esc(l)}</h2>`:i===1?`<p class="ct">${esc(l)}</p>`:/^[A-Z ]{4,}$/.test(l)?`<h4>${l}</h4>`:l?`<p>${esc(l.replace(/^- /,"• "))}</p>`:"").join("")};
-const add=(head,s)=>{let t=$("rt").value;const re=new RegExp("^"+head+"\n","m");
-if(re.test(t))t=t.replace(re,()=>head+"\n"+s+", ");else{const block=head+"\n"+s+"\n\n";t=/^EDUCATION$/m.test(t)?t.replace(/^EDUCATION$/m,()=>block+"EDUCATION"):t+"\n\n"+block}$("rt").value=t};
-const gaps=()=>{const t=$("rt").value,g=asked.filter(s=>!has(t,s));
-$("gaps").innerHTML=g.length?`<div class="card"><h3>This job also asks for</h3><p>Confirm only what is true. You may be asked about it in the interview.</p>${g.map((s,i)=>`<p><strong>${esc(s)}</strong><br><button class="chip" data-i="${i}" data-k="SKILLS">I know this</button><button class="chip" data-i="${i}" data-k="CURRENTLY LEARNING">I am learning it</button></p>`).join("")}</div>`:"";
-$("gaps").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const s=g[b.dataset.i];if(b.dataset.k==="SKILLS"){db.skills=[...list(db.skills),s].join(", ");save()}add(b.dataset.k,s);refresh()})};
-const check=()=>{const t=$("rt").value,{score,found,fix}=scoreText(t,asked);
-if(!h){h={job,date:new Date().toLocaleDateString("en-IN")};db.history.unshift(h)}Object.assign(h,{score,asked,found,text:t});save();
-$("sc").innerHTML=`<div class="ring" style="--p:${score}">${score}</div><p>${score>=90?"Above the 90 target.":"Below 90. The job's missing skills and the points below explain why."}</p><ul>${fix.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`};
-const refresh=()=>{preview();gaps();if(h)check()};
-$("rt").oninput=refresh;$("ats").onclick=check;$("dl").onclick=()=>pdf($("rt").value,db.name+" "+job);refresh()}
+const check=()=>{const t=$("rt").value,{score,found,fix}=scoreText(t.replace(/^LEARNING GOALS\n.*\n?/m,""),asked);
+let h=db.history.find(x=>x.id===d.id);if(!h){h={id:d.id,job,date:new Date().toLocaleDateString("en-IN")};db.history.unshift(h)}Object.assign(h,{score,asked,found,text:t});save();
+$("sc").innerHTML=`<div class="ring" style="--p:${score}">${score}</div><p>${score>=90?"Above the 90 target.":"Below 90. Learning goals do not count as skills you have."}</p><ul>${fix.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`};
+$("rt").oninput=()=>{d.text=$("rt").value;save();preview()};$("ats").onclick=check;$("dl").onclick=()=>pdf($("rt").value,db.name+" "+job);preview()}
 function welcome(){const k=["React","JavaScript","SQL","Git","REST API"];
 root.innerHTML=`<div class="wrap pop"><div class="split"><div><p>ApplyMate AI</p><h1 class="brand">Make every resume fit the job.</h1><p>Check your resume against a job description, see what is missing and prepare for the interview.</p><button id="b">Get started</button></div>
 <div><div class="sheet"><strong>Example: Frontend Intern</strong><div class="ring" id="r">40</div><div class="bar" style="width:90%"></div><div class="bar" style="width:70%"></div><div class="bar" style="width:80%"></div>${k.map(x=>`<span class="kw">${x}</span>`).join("")}</div></div></div>
