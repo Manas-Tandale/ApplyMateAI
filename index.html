@@ -83,7 +83,7 @@ let cloudOk=true;
 const save=()=>{try{localStorage.setItem("applymate",JSON.stringify(db))}catch(e){}
 if(cloudOk&&fs&&auth.currentUser)fs.collection("users").doc(auth.currentUser.uid).set(JSON.parse(JSON.stringify(db))).catch(e=>console.error(e))};
 // AI setup: paste your reCAPTCHA Enterprise site key (used by Firebase App Check).
-const RECAPTCHA_SITE_KEY="";
+const RECAPTCHA_SITE_KEY="6Le2SVAuAAAAAGWKNMFNaZ7kLliaIlQeCcWxmhsS";
 const AI_MODEL="gemini-4-hydrogen";
 let aiModel;
 async function askAI(prompt){
