@@ -82,7 +82,8 @@ const auth=firebaseConfig.apiKey&&window.firebase?(firebase.initializeApp(fireba
 const SK=["React","JavaScript","TypeScript","HTML","CSS","Node.js","Python","Java","C++","SQL","MongoDB","Git","REST API","Docker","AWS","Linux","Figma","Django","Machine Learning","Excel","Power BI","Communication","Teamwork"];
 const $=i=>document.getElementById(i),root=$("root");
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const ALIAS={"react":["reactjs","react.js"],"node.js":["nodejs","node js"],"rest api":["restful api","restful apis"],"mongodb":["mongo db"],"html":["html5"],"css":["css3"]};
+SK.push("Data Structures","Algorithms","DBMS","OOP","Problem Solving");
+const ALIAS={"problem solving":["problem-solving"],"dbms":["database management"],"react":["reactjs","react.js"],"node.js":["nodejs","node js"],"rest api":["restful api","restful apis"],"mongodb":["mongo db"],"html":["html5"],"css":["css3"]};
 const has=(t,w)=>[w,...(ALIAS[String(w).toLowerCase()]||[])].some(x=>hasOne(t,x));
 const hasOne=(t,w)=>new RegExp("(^|[^a-z0-9])"+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"s?(?![a-z0-9+])","i").test(t);
 const list=t=>String(t||"").split(",").map(x=>x.trim()).filter(Boolean);
@@ -109,11 +110,17 @@ const res=await Promise.race([g.getGenerativeModel(ai,{model:name,generationConf
 return JSON.parse(res.response.text())}catch(e){console.warn(name,e);last=e}finally{clearTimeout(timer)}}
 throw last}
 const lines=t=>String(t||"").split("\n").map(x=>x.trim()).filter(x=>x&&x!=="None");
-function scoreText(t,asked){const found=asked.filter(s=>has(t,s)),n=t.trim().split(/\s+/).length,fix=[];
-let score=Math.round(60*found.length/asked.length);
-[[/education/i,7,"an Education section"],[/skills/i,6,"a Skills section"],[/projects?/i,6,"a Projects section"],[/experience|internship/i,6,"work or internship experience"],[/\S+@\S+\.\S+/,5,"your email"],[/\d[\d\s-]{8,}\d/,5,"your phone number"]].forEach(([r,p,l])=>r.test(t)?score+=p:fix.push("Add "+l+" (+"+p+" points)"));
-if(n>=200&&n<=900)score+=5;else fix.push("Aim for 200 to 900 words (now "+n+")");
-return{score:Math.min(score,95),found,fix}}
+function scoreText(t,asked,jd){const found=asked.filter(s=>has(t,s)),fix=[];
+const need=new Set(asked);String(jd).split("\n").forEach(line=>{if(!/\bor\b/i.test(line))return;const g=asked.filter(s=>has(line,s));if(g.length>1&&g.some(s=>found.includes(s)))g.forEach(s=>{if(!found.includes(s))need.delete(s)})});
+const skill=Math.round(55*[...need].filter(s=>found.includes(s)).length/(need.size||1));
+const skip="about,their,there,which,while,with,will,have,this,that,from,looking,candidate,responsible,required,preferred,knowledge,understanding,basic,good,familiarity,experience,company,location,salary,month,application,process,submit,careers,portal,illustrative".split(",");
+const words=[...new Set((String(jd).toLowerCase().match(/[a-z]{5,}/g)||[]).filter(w=>!skip.includes(w)))],low=t.toLowerCase(),hit=words.filter(w=>low.includes(w)).length;
+const word=words.length?Math.round(20*hit/words.length):0;
+let sec=0;[["Education",/^education/im],["Skills",/skills/i],["Projects",/projects?/i],["Experience",/experience|internship/i]].forEach(([n,r])=>r.test(t)?sec+=3:fix.push("No "+n+" section. Add it in Profile if you have it."));
+const contact=(/\S+@\S+\.\S+/.test(t)?3:0)+(/\d[\d\s-]{8,}\d/.test(t)?2:0);if(contact<5)fix.push("Add your email and phone number.");
+const nums=t.split("\n").filter(l=>l.startsWith("- ")&&/\d/.test(l)).length,result=Math.round(8*Math.min(1,nums/3));if(result<8)fix.push("Add real numbers to at least 3 points, such as users, time saved or marks.");
+const parts=`Skills ${skill}/55, job wording ${word}/20, sections ${sec}/12, contact ${contact}/5, measurable results ${result}/8`;
+return{score:skill+word+sec+contact+result,found,fix:[parts,...fix]}}
 const URLRE=/((?:https?:\/\/)?(?:www\.)?[\w-]+(?:\.[\w-]+)*\.(?:com|io|in|org|dev|app|net|me|ai)(?:\/[^\s|,]*)?)/i;
 const href=u=>/^https?:/i.test(u)?u:"https://"+u;
 const isHead=l=>/^[A-Z \/]{4,}$/.test(l);
@@ -181,8 +188,8 @@ const preview=()=>{const t=$("rt").value;$("wc").textContent=t.trim().split(/\s+
 $("pv").innerHTML=t.split("\n").map((l,i)=>{if(!l)return"";if(i===0)return`<h2>${esc(l)}</h2>`;if(isHead(l))return`<h4>${esc(title(l))}</h4>`;if(i<3)return`<p class="ct">${rich(l)}</p>`;if(l.startsWith("- "))return`<p class="bl">• ${rich(l.slice(2))}</p>`;const{p,date}=parts(l);return`<p class="ln"><span>${p.map((s,j)=>j?rich(s):`<strong>${rich(s)}</strong>`).join(" | ")}</span><span>${esc(date)}</span></p>`}).join("")};
 $("cl").onclick=()=>{draft=null;save();$("res").innerHTML="";$("mj").value=$("md").value=$("mm").textContent=""};
 $("ats").onclick=()=>{const t=$("rt").value;if(!asked.length){$("sc").textContent="No known skills found in this job description.";return}
-const{score,found,fix}=scoreText(t,asked);let h=db.history.find(x=>x.id===d.id);if(!h){h={id:d.id,job,date:new Date().toLocaleDateString("en-IN")};db.history.unshift(h)}Object.assign(h,{score,asked,found,text:t});save();
-$("sc").innerHTML=`<div class="ring" style="--p:${score}">${score}</div><p>An estimate, capped at 95: no checker can promise a perfect match.</p>${tips(score,asked,found,fix)}`};
+const{score,found,fix}=scoreText(t,asked,d.jd);let h=db.history.find(x=>x.id===d.id);if(!h){h={id:d.id,job,date:new Date().toLocaleDateString("en-IN")};db.history.unshift(h)}Object.assign(h,{score,asked,found,text:t});save();
+$("sc").innerHTML=`<div class="ring" style="--p:${score}">${score}</div><p>An estimate from this page, not an employer’s system.</p>${tips(score,asked,found,fix)}`};
 $("rt").oninput=()=>{d.text=$("rt").value;save();preview()};$("dl").onclick=()=>pdf($("rt").value,db.name+" "+job);preview()}
 function welcome(){const k=["React","JavaScript","SQL","Git","REST API"];
 root.innerHTML=`<div class="wrap pop"><div class="split"><div><p>ApplyMate AI</p><h1 class="brand">Make every resume fit the job.</h1><p>Check your resume against a job description, see what is missing and prepare for the interview.</p><button id="b">Get started</button></div>
@@ -245,7 +252,7 @@ $("main").innerHTML=`<div class="hero"><div class="avatar">${esc((db.name||"?")[
 <div class="card"><h3>Experience and projects</h3>${row("Work experience",db.exp)}${row("Projects",db.projects)}${row("Phone",db.phone)}${row("City",db.city)}${row("CGPA",db.cgpa)}${row("Portfolio",db.portfolio)}${row("Achievements",db.achievements)}${row("Leadership",db.leadership)}</div>
 <div class="card"><h3>Certifications and links</h3>${row("Certifications",db.quals)}${linkRow("LinkedIn",db.linkedin)}${linkRow("GitHub",db.github)}${linkRow("Portfolio",db.portfolio)}</div><button id="ed">Edit profile</button>`;
 $("ed").onclick=()=>pages.profile(true)},
-history(){$("main").innerHTML=`<h2>History</h2><p>Resumes checked for jobs: ${db.history.length}</p>`+(db.history.length?db.history.map((h,i)=>`<div class="hrow"><button class="row" data-i="${i}">${esc(h.job)}, ${h.date}: ${Math.min(h.score,95)}/100</button><button class="chip" data-del="${i}">Delete</button></div>`).join(""):"<p>No entries yet. Choose New application to add one.</p>");
+history(){$("main").innerHTML=`<h2>History</h2><p>Resumes checked for jobs: ${db.history.length}</p>`+(db.history.length?db.history.map((h,i)=>`<div class="hrow"><button class="row" data-i="${i}">${esc(h.job)}, ${h.date}: ${h.score}/100</button><button class="chip" data-del="${i}">Delete</button></div>`).join(""):"<p>No entries yet. Choose New application to add one.</p>");
 document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{if(b.textContent==="Delete"){b.textContent="Confirm delete";return}db.history.splice(+b.dataset.del,1);save();app()});
 document.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>detail(db.history[b.dataset.i]))},
 new(el=$("main")){el.innerHTML=`<h2>Check a new job</h2><label>① Job title and company<input id="j" placeholder="Frontend Intern, Acme"></label><label>② Job description<textarea id="d" rows="7" placeholder="Paste it here and watch the skills appear"></textarea></label><button id="sm" class="chip">Try a sample</button><div id="live" aria-live="polite"></div><label class="drop" id="dz">③ <span id="fn">Drop your resume here or tap to choose (PDF or TXT)</span><input id="f" type="file" accept=".pdf,.txt"></label><button id="b">Check my score </button><p id="m" aria-live="polite"></p>`;
@@ -263,10 +270,7 @@ if(!job||!f){m.textContent="Add the job title and choose a resume file.";return}
 if(!asked.length){m.textContent="The description needs at least one skill we recognise, such as Python or SQL.";return}
 let t;try{t=await read(f)}catch(e){m.textContent="This file could not be read. Try another PDF or TXT.";return}
 if(t.trim().length<50){m.textContent="Almost no text found. Use a text PDF, not a scanned image.";return}
-const found=asked.filter(s=>has(t,s)),n=t.trim().split(/\s+/).length;
-let score=Math.round(60*found.length/asked.length);
-[[/education/i,7],[/skills/i,6],[/projects?/i,6],[/experience|internship/i,6],[/\S+@\S+\.\S+/,5],[/\d[\d\s-]{8,}\d/,5]].forEach(([r,p])=>{if(r.test(t))score+=p});
-if(n>=200&&n<=900)score+=5;
+const{score,found}=scoreText(t,asked,jd);
 const h={job,score,date:new Date().toLocaleDateString("en-IN"),asked,found};db.history.unshift(h);save();view="history";app();detail(h)}
 function detail(h){const gap=h.asked.filter(s=>!h.found.includes(s)),learn=gap.filter(s=>!has(db.skills,s)),add=gap.filter(s=>has(db.skills,s));
 const faq=[["Tell me about yourself.","Give your studies, one strong project and why this role interests you."],["Why do you want this job?","Link two points from the job description to your own work."],...h.asked.map(s=>[`How have you used ${s}?`,`Describe one real task with ${s}: the problem, what you did and the result. If you have not used it, say how you are learning it.`])];
