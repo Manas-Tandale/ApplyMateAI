@@ -68,6 +68,11 @@ details summary{cursor:pointer;margin-bottom:8px}
 .paper h2,.paper h4{color:#000;border-color:#000}
 .paper{font-family:"Times New Roman",serif}.paper h2{font-variant:small-caps;text-transform:none;font-weight:400}.paper a{color:#00a}.paper .bl{padding-left:16px}.paper .ln{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .hrow{display:flex;gap:8px;align-items:flex-start}.hrow .chip{flex:none;margin-top:12px}
+.learn summary{cursor:pointer;font-weight:700}.learn label{display:block;margin-top:8px}
+.tiles .card,.stats .card,.learn{transition:transform .2s,border-color .2s}
+.tiles .card:hover,.stats .card:hover,.learn:hover{transform:translateY(-4px)!important;border-color:var(--blue)}
+.tag{transition:transform .2s}.tag:hover{transform:scale(1.08)}
+@media(prefers-reduced-motion:no-preference){main>*,#res>*{animation:pop .5s ease both}}
 </style></head><body><div id="root"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
@@ -82,8 +87,8 @@ const auth=firebaseConfig.apiKey&&window.firebase?(firebase.initializeApp(fireba
 const SK=["React","JavaScript","TypeScript","HTML","CSS","Node.js","Python","Java","C++","SQL","MongoDB","Git","REST API","Docker","AWS","Linux","Figma","Django","Machine Learning","Excel","Power BI","Communication","Teamwork"];
 const $=i=>document.getElementById(i),root=$("root");
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-SK.push("Data Structures","Algorithms","DBMS","OOP","Problem Solving");
-const ALIAS={"problem solving":["problem-solving"],"dbms":["database management"],"react":["reactjs","react.js"],"node.js":["nodejs","node js"],"rest api":["restful api","restful apis"],"mongodb":["mongo db"],"html":["html5"],"css":["css3"]};
+SK.push("Responsive Design","UI/UX","Developer Tools","Data Structures","Algorithms","DBMS","OOP","Problem Solving");
+const ALIAS={"responsive design":["responsive web","responsive website","responsive websites"],"ui/ux":["ui ux"],"developer tools":["devtools"],"problem solving":["problem-solving"],"dbms":["database management"],"react":["reactjs","react.js"],"node.js":["nodejs","node js"],"rest api":["restful api","restful apis"],"mongodb":["mongo db"],"html":["html5"],"css":["css3"]};
 const has=(t,w)=>[w,...(ALIAS[String(w).toLowerCase()]||[])].some(x=>hasOne(t,x));
 const hasOne=(t,w)=>new RegExp("(^|[^a-z0-9])"+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"s?(?![a-z0-9+])","i").test(t);
 const list=t=>String(t||"").split(",").map(x=>x.trim()).filter(Boolean);
@@ -159,9 +164,10 @@ const summary=arr(r.summary).length?arr(r.summary):[`${db.degree||"Engineering"}
 const block=(src,ai)=>entries(src).flatMap((e,i)=>{const b=ai&&arr(ai[i]).length?arr(ai[i]):e.b;return[e.h,...b.map(x=>"- "+x.replace(/^[-•]\s*/,""))]});
 const bul=a=>a.map(x=>"- "+x.replace(/^[-•]\s*/,""));
 const sec=[["PROFILE SUMMARY",bul(summary)],["RELEVANT COURSEWORK",[list(db.coursework).join(", ")]],["EXPERIENCE",block(db.exp,r.experience)],["PROJECTS",block(db.projects,r.projects)],["TECHNICAL SKILLS",skillLines],["EDUCATION",[[db.college,[db.edustart,db.year].filter(Boolean).join(" – ")].filter(Boolean).join(" | "),[db.degree,db.cgpa?"CGPA: "+db.cgpa:""].filter(Boolean).join(", ")]],["EXTRACURRICULAR / CERTIFICATIONS",bul([...notSkills(db.achievements),...notSkills(db.quals),...lines(db.leadership)])]].filter(x=>x[1].join("").trim());
-return[db.name,db.city||"",[db.phone,db.email,db.linkedin,db.github,db.portfolio].filter(Boolean).join(" | "),...sec.flatMap(([h,l])=>["",h,...l.filter(Boolean)])].join("\n")}
-function tips(score,asked,found,fix){const gap=asked.filter(s=>!found.includes(s));
-return(gap.length?`<p>Skills to learn: <span class="red">${esc(gap.join(", "))}</span></p>`:"")+(fix.length?`<ul>${fix.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"")}
+return[db.name,[db.city,db.phone,db.email,db.linkedin,db.github,db.portfolio].filter(Boolean).join(" | "),...sec.flatMap(([h,l])=>["",h,...l.filter(Boolean)])].join("\n")}
+function tips(score,asked,found,fix){const gap=asked.filter(s=>!found.includes(s)),each=Math.max(1,Math.round(55/(asked.length||1)));
+const items=[...gap.map(x=>`<li>Learn <span class="red">${esc(x)}</span>, use it in a project, then add it to Profile (up to about +${each})</li>`),...fix.slice(1).map(x=>`<li>${esc(x)}</li>`)];
+return`<p>${esc(fix[0]||"")}</p><h3>How to increase your score</h3><ul>${items.join("")||"<li>Your resume already covers what this page checks.</li>"}</ul>`}
 function make(el){loadAI().catch(e=>console.warn(e));
 el.innerHTML=`<h2>Build my resume</h2><label>Job title and company<input id="mj"></label><label>Job description<textarea id="md" rows="7" placeholder="Paste the job description"></textarea></label><button id="mb">Get my resume</button><p id="mm" aria-live="polite"></p><div id="res"></div>`;
 const say=t=>{if($("mm"))$("mm").textContent=t};
@@ -181,7 +187,8 @@ if(draft){$("mj").value=draft.job;$("md").value=draft.jd;result()}}
 function result(){const d=draft;if(!d||!$("res"))return;const{job,asked}=d;
 const missing=asked.filter(s=>!has(evidence(),s));
 $("res").innerHTML=`<p id="wc"></p><div id="pv" class="paper"></div><details><summary>Edit resume text</summary><textarea id="rt" rows="18"></textarea></details><button id="dl">Download PDF</button> <button id="ats" class="chip">Check ATS score</button> <button id="cl" class="chip">Close</button><div id="sc" aria-live="polite"></div>
-<h3>Skills this job asks for</h3><p>${asked.map(x=>`<span class="tag${missing.includes(x)?" miss":""}">${esc(x)}</span>`).join("")}</p><h3>Learn these before your interview</h3><p>${missing.length?"Get through these skills before the interview round so you can answer with confidence.":"Revise your listed skills and be ready to explain each project."}</p>${missing.map(s=>`<p class="red"><strong>${esc(s)}</strong>: learn the basics, build one small project and practise explaining it.</p>`).join("")}`;
+<h3>Skills this job asks for</h3><p>${asked.map(x=>`<span class="tag${missing.includes(x)?" miss":""}">${esc(x)}</span>`).join("")}</p><h3>Learn these before your interview</h3><p>${missing.length?"Get through these skills before the interview round so you can answer with confidence.":"Revise your listed skills and be ready to explain each project."}</p>${missing.length?`<p id="lt"></p><progress id="lp" max="${missing.length*3}" value="0"></progress>`:""}${missing.map(s=>`<details class="card learn"><summary class="red">Learn ${esc(s)}</summary>${["Study the basics","Build one small project","Practise explaining it"].map(x=>`<label><input type="checkbox" class="step"> ${x}</label>`).join("")}</details>`).join("")}`;
+const steps=[...$("res").querySelectorAll(".step")],count=()=>{if(!$("lp"))return;const n=steps.filter(c=>c.checked).length;$("lp").value=n;$("lt").textContent=`Preparation: ${n} of ${steps.length} steps done`};steps.forEach(c=>c.onchange=count);count();
 $("rt").value=d.text;
 const rich=t=>t.split(URLRE).map((x,i)=>i%2&&!t.includes("@"+x)?`<a href="${esc(href(x))}" target="_blank" rel="noopener">${esc(x.replace(/^https?:\/\//,""))}</a>`:esc(x)).join("");
 const preview=()=>{const t=$("rt").value;$("wc").textContent=t.trim().split(/\s+/).length+" words";
@@ -189,7 +196,8 @@ $("pv").innerHTML=t.split("\n").map((l,i)=>{if(!l)return"";if(i===0)return`<h2>$
 $("cl").onclick=()=>{draft=null;save();$("res").innerHTML="";$("mj").value=$("md").value=$("mm").textContent=""};
 $("ats").onclick=()=>{const t=$("rt").value;if(!asked.length){$("sc").textContent="No known skills found in this job description.";return}
 const{score,found,fix}=scoreText(t,asked,d.jd);let h=db.history.find(x=>x.id===d.id);if(!h){h={id:d.id,job,date:new Date().toLocaleDateString("en-IN")};db.history.unshift(h)}Object.assign(h,{score,asked,found,text:t});save();
-$("sc").innerHTML=`<div class="ring" style="--p:${score}">${score}</div><p>An estimate from this page, not an employer’s system.</p>${tips(score,asked,found,fix)}`};
+$("sc").innerHTML=`<div class="ring" style="--p:${score}">${score}</div><p>An estimate from this page, not an employer’s system.</p>${tips(score,asked,found,fix)}`;
+const ring=$("sc").querySelector(".ring");let v=0;const tm=setInterval(()=>{v=Math.min(score,v+2);ring.textContent=v;ring.style.setProperty("--p",v);if(v>=score)clearInterval(tm)},20);ring.scrollIntoView({behavior:"smooth",block:"center"})};
 $("rt").oninput=()=>{d.text=$("rt").value;save();preview()};$("dl").onclick=()=>pdf($("rt").value,db.name+" "+job);preview()}
 function welcome(){const k=["React","JavaScript","SQL","Git","REST API"];
 root.innerHTML=`<div class="wrap pop"><div class="split"><div><p>ApplyMate AI</p><h1 class="brand">Make every resume fit the job.</h1><p>Check your resume against a job description, see what is missing and prepare for the interview.</p><button id="b">Get started</button></div>
