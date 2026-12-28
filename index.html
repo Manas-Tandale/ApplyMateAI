@@ -664,4 +664,21 @@ body:has(#root>.art){background:#080D19!important}body:has(#root>.art) #lf{backg
 @keyframes slide{from{opacity:0;transform:translateX(-30px)}}
 @media(prefers-reduced-motion:reduce){#root:has(>.art),.mini>*,.flow div,.orb{animation:none!important}}
 </style>
+<script>
+// Red (missing) skills can be shown on the resume, honestly labelled as being learned
+(()=>{const HEAD="CURRENTLY LEARNING";
+function hook(){const res=document.getElementById("res");if(!res||!draft||!res.querySelector("#rt"))return;
+const missing=draft.asked.filter(s=>!has(evidence(),s)),old=document.getElementById("learnbox");
+const added=res.querySelector("#rt").value.includes("\n"+HEAD+"\n");
+if(!missing.length||old)return;
+const box=document.createElement("div");box.id="learnbox";box.className="card";
+box.innerHTML=`<h3>Add the red skills to your resume</h3><p>You have to learn these for this job: <strong class="red">${esc(missing.join(", "))}</strong>. They go under <strong>Currently Learning</strong>. Start the courses below, so you can answer honestly in the interview.</p><button type="button">${added?"Added to resume":"I am learning these: add to resume"}</button>`;
+const b=box.querySelector("button");b.disabled=added;
+b.onclick=()=>{const rt=document.getElementById("rt"),block=HEAD+"\n"+missing.join(", ")+"\n\n";
+rt.value=/^EDUCATION$/m.test(rt.value)?rt.value.replace(/^EDUCATION$/m,()=>block+"EDUCATION"):rt.value+"\n\n"+block.trim();
+rt.dispatchEvent(new Event("input",{bubbles:true}));b.disabled=true;b.textContent="Added to resume";document.getElementById("ats").click()};
+const at=res.querySelector("#pv")||res.firstElementChild;at.parentNode.insertBefore(box,at)}
+new MutationObserver(hook).observe(document.getElementById("root"),{childList:true,subtree:true});
+})();
+</script>
 </body></html>
