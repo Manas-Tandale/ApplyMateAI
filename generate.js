@@ -232,7 +232,7 @@ function result() {
         }
         Object.assign(h, { score, asked, found, fix, text: t, faq: d.faq || commonQs(d) });
         save();
-        $("sc").innerHTML = `<div class="ring" style="--p:${score}">${score}</div><p>An estimate from this page, not an employer’s system. The highest score is 95.</p>${score < 90 && found.length < asked.length ? `<p class="card">Now: <strong>${score}</strong>. After you learn the missing skills and add them: about <strong>${scoreText(t + "\n" + asked.join(", "), asked, d.jd, d.job).score}</strong>.</p>` : ""}${route(t, asked, d.jd, job)}${tips(score, asked, found, fix)}`;
+        $("sc").innerHTML = `<div class="ring" style="--p:${score}">${score}</div><p>An estimate from this page, not an employer’s system.</p>${score < 90 && found.length < asked.length ? `<p class="card">Now: <strong>${score}</strong>. After you learn the missing skills and add them: about <strong>${scoreText(t + "\n" + asked.join(", "), asked, d.jd, d.job).score}</strong>.</p>` : ""}${route(t, asked, d.jd, job)}${tips(score, asked, found, fix)}`;
         const ring = $("sc").querySelector(".ring");
         let v = 0;
         const tm = setInterval(() => { v = Math.min(score, v + 2); ring.textContent = v; ring.style.setProperty("--p", v); if (v >= score)
@@ -245,7 +245,7 @@ function result() {
     $("res").insertAdjacentHTML("beforeend", `<div id="iq"></div>`);
     showQs(d);
 }
-const count = t => { const n = wc(t); return n + " words" + (n < 370 ? ": add " + (400 - n) + " more words of true detail in Profile to reach 400" : n > 450 ? ": remove " + (n - 450) + " words to reach the 450 limit" : n < 400 ? ": accepted, above 400 is better" : ": within 400 to 450"); };
+const count = t => { const n = wc(t); return n + " words"; };
 async function askLong(p, size) { const t0 = Date.now(); let a = await askAI(p), n = size(a); for (let i = 0; i < 3 && n < 400; i++) {
     const left = 80000 - (Date.now() - t0);
     if (left < 6000)
