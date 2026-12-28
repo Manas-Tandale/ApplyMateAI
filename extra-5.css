@@ -23,3 +23,17 @@ button:not(:disabled):active{scale:.96}
 .info{transition:padding .2s}
 .info:hover{padding-left:8px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.lp header::before,.lp header>*{animation:none}}
+
+/* Home page story */
+.lpx{max-width:920px;margin:0 auto;padding:12vh 20px;text-align:center}
+.lpx h2{font-size:clamp(1.9rem,4.5vw,3.2rem);line-height:1.15;margin:0 0 12px}
+.lpx h2 em{display:block;font-family:"Instrument Serif",serif;font-weight:400;color:#5B8DEF}
+.lpx>p{color:var(--mute);max-width:52ch;margin:0 auto 32px}
+.lpx .rows{text-align:left;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.lpx .box,.lpx details{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--card)}
+.lpx .box b{display:flex;justify-content:space-between}
+.lpx .box i{display:block;height:6px;margin-top:10px;border-radius:6px;background:linear-gradient(90deg,#5B8DEF,#9b7bff);width:var(--w);transform-origin:0 50%}
+.lpx .box p{color:var(--mute);margin:8px 0 0}
+.lpx details{text-align:left;margin-bottom:10px}
+.lpx summary{cursor:pointer;font-weight:600}
+#fxorb{display:block;margin:0 auto;width:min(360px,80vw);height:min(360px,80vw)}
