@@ -188,7 +188,7 @@ return JSON.parse(res.response.text())}catch(e){console.warn(name,e);last=e}fina
 throw last}
 const lines=t=>String(t||"").split("\n").map(x=>x.trim()).filter(x=>x&&x!=="None");
 function scoreText(t,asked,jd,job){const found=asked.filter(x=>has(t,x)),fix=[],need=new Set(asked),jl=String(jd).split("\n"),low=t.toLowerCase();
-jl.forEach(l=>{if(!/\bor\b/i.test(l))return;const g=asked.filter(x=>has(l,x));if(g.some(x=>found.includes(x)))g.forEach(x=>{if(!found.includes(x))need.delete(x)})});
+const rx=x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");for(let k=0;k<3;k++)asked.forEach(a=>asked.forEach(b=>{if(a!==b&&new RegExp(rx(a)+",?\\s+or\\s+"+rx(b),"i").test(jd)&&(!need.has(a)||!need.has(b)||found.includes(a)||found.includes(b)))[a,b].forEach(x=>{if(!found.includes(x))need.delete(x)})}));
 const opt=/preferred|nice to have|good to have|bonus|a plus/i,w=x=>/communication|teamwork|problem|analytical/i.test(x)||jl.filter(l=>has(l,x)).every(l=>opt.test(l))?.5:1;
 let total=0,got=0,miss=[];need.forEach(x=>{total+=w(x);if(found.includes(x))got+=w(x);else miss.push(x)});
 const skill=Math.round(45*got/(total||1));if(miss.length)fix.push("Missing keywords: "+miss.join(", ")+". Add only the ones you really know.");
@@ -311,7 +311,7 @@ return String(t).split("\n").map(l=>{if(/^[A-Z][A-Z &]{5,}$/.test(l.trim()))sk=/
 const STYLES=["short and direct","lead with what was made, then the tool","lead with the problem, then the fix","lead with the result when PROFILE states one","calm, concrete, engineering tone"];
 function popup(title,msg){const d=document.createElement("div");d.className="pp";d.innerHTML=`<div role="alertdialog" aria-modal="true" aria-label="${title}"><svg viewBox="0 0 48 48"><path d="M6 12h36v24H6zM6 13l18 14 18-14"/></svg><h3>${title}</h3><p>${msg}</p><button>Got it</button></div>`;document.body.append(d);const b=d.querySelector("button");b.focus();b.onclick=()=>d.remove()}
 let fx=false;document.addEventListener("click",e=>{if(e.target.closest("#go,.soc button"))fx=true},true);
-function hello(){if(!fx)return;fx=false;const d=document.createElement("div");d.className="ok";d.innerHTML='<svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34"/><path d="M25 41l10 10 21-22"/></svg><h2>You’re in</h2>';document.body.append(d);setTimeout(()=>d.remove(),1600)}
+function hello(){if(!fx)return;fx=false;const d=document.createElement("div");d.className="flash";d.innerHTML='<svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34"/><path d="M25 41l10 10 21-22"/></svg><h2>You’re in</h2>';document.body.append(d);setTimeout(()=>d.remove(),1600)}
 const evidence=()=>[db.skills,db.projects,db.exp,db.quals,db.coursework].join("\n");
 const notSkills=t=>lines(t).filter(l=>!l.split(",").every(x=>SK.some(k=>k.toLowerCase()===x.trim().toLowerCase())));
 const entries=t=>lines(t).reduce((a,l)=>{if(/^[-•]/.test(l)&&a.length)a[a.length-1].b.push(l.replace(/^[-•]\s*/,""));else a.push({h:l,b:[]});return a},[]);
@@ -377,13 +377,13 @@ const htmlPreview=()=>{const t=$("rt").value;$("wc").textContent=count(t);
 let sec="";$("pv").innerHTML=tidy(own(t)).split("\n").map((l,i)=>{if(!l)return"";if(i>2&&isHead(l))sec=l;else if(i>2&&/SKILLS/.test(sec)){const n=l.indexOf(":")+1;return`<p><strong>${esc(l.slice(0,n))}</strong> ${l.slice(n).split(",").map(x=>x.trim()).map(x=>tone(x)?`<span class="sk${tone(x)==="done"?" done":""}" role="button" tabindex="0" data-k="${esc(x)}">${esc(x)}</span>`:esc(x)).join(", ")}</p>`}if(i===0)return`<h2>${esc(l)}</h2>`;if(i>2&&isHead(l))return`<h4>${esc(title(l))}</h4>`;if(i<3)return`<p class="ct">${rich(l)}</p>`;if(l.startsWith("- ")){const m=l.slice(2).match(/^(.*) \| (https?:\/\/\S+)$/);return`<p class="bl">• ${m?`${esc(m[1])} | <a href="${esc(m[2])}" target="_blank" rel="noopener">View</a>`:rich(l.slice(2))}</p>`}if(l.length>90&&!l.includes("|"))return`<p>${esc(l)}</p>`;const{p,date}=parts(l);return`<p class="ln"><span>${p.map((s,j)=>j?(/^https?:\/\//i.test(s)?`<a href="${esc(s)}" target="_blank" rel="noopener">${/github/i.test(s)?"GitHub Repository":"Live Link"}</a>`:rich(s)):`<strong>${rich(s)}</strong>`).join(" | ")}</span><span>${esc(date)}</span></p>`}).join("")};
 const preview=()=>{if($("pv").querySelector("canvas"))$("wc").textContent=count($("rt").value);else htmlPreview();clearTimeout(pvTimer);pvTimer=setTimeout(()=>{if($("pv"))showPDF($("pv"),tone)},250)};
 $("cl").onclick=()=>{draft=null;save();$("res").innerHTML="";$("mj").value=$("md").value=$("mm").textContent=""};
-$("ats").onclick=()=>{const t=$("rt").value;if(!asked.length){$("sc").textContent="No known skills found in this job description.";return}
+$("ats").onclick=()=>{const t=own($("rt").value);if(!asked.length){$("sc").textContent="No known skills found in this job description.";return}
 const{score,found,fix}=scoreText(t,asked,d.jd,d.job);let h=db.history.find(x=>x.id===d.id);if(!h){h={id:d.id,job,date:new Date().toLocaleDateString("en-IN")};db.history.unshift(h)}Object.assign(h,{score,asked,found,fix,text:t,faq:d.faq||commonQs(d)});save();
 $("sc").innerHTML=`<div class="ring" style="--p:${score}">${score}</div><p>An estimate from this page, not an employer’s system. The highest score is 95.</p>${score<90&&found.length<asked.length?`<p class="card">Now: <strong>${score}</strong>. After you learn the missing skills and add them: about <strong>${scoreText(t+"\n"+asked.join(", "),asked,d.jd,d.job).score}</strong>.</p>`:""}${tips(score,asked,found,fix)}`;
 const ring=$("sc").querySelector(".ring");let v=0;const tm=setInterval(()=>{v=Math.min(score,v+2);ring.textContent=v;ring.style.setProperty("--p",v);if(v>=score)clearInterval(tm)},20);ring.scrollIntoView({behavior:"smooth",block:"center"})};
 $("rt").oninput=()=>{d.text=$("rt").value;preview()};$("dl").onclick=()=>pdf($("rt").value,db.name+" "+job);preview();$("res").insertAdjacentHTML("beforeend",`<div id="iq"></div>`);showQs(d)}
-const count=t=>{const n=wc(t);if($("dl"))$("dl").disabled=n<370||n>450;return n+" words"+(n<370?": add "+(400-n)+" more words of true detail in Profile. Download unlocks at 370":n>450?": remove "+(n-450)+" words to download":n<400?": accepted, above 400 is better":": within 400 to 450")};
-async function askLong(p,size){let a=await askAI(p);const n=size(a);if(n<390)try{const b=await askAI(p+`\nYour last attempt made a ${n} word resume. Add ${420-n} words with more bullets, still using only PROFILE facts.`);if(size(b)>n)a=b}catch(e){}return a}
+const count=t=>{const n=wc(t);return n+" words"+(n<370?": add "+(400-n)+" more words of true detail in Profile to reach 400":n>450?": remove "+(n-450)+" words to reach the 450 limit":n<400?": accepted, above 400 is better":": within 400 to 450")};
+async function askLong(p,size){const t0=Date.now();let a=await askAI(p);const n=size(a),left=37000-(Date.now()-t0);if(n<390&&left>6000){let tm;try{const b=await Promise.race([askAI(p+`\nYour last attempt made a ${n} word resume. Add ${420-n} words with more bullets, still using only PROFILE facts.`),new Promise((_,no)=>tm=setTimeout(no,left))]);if(size(b)>n)a=b}catch(e){}finally{clearTimeout(tm)}}return a}
 let popping=false,signed=false,regGo,pending;
 // If GitHub or LinkedIn was refused because the email already has an account, connect it after the user logs in the original way.
 async function linkPending(user){if(!pending||String(user.email).toLowerCase()!==pending.email)return;try{await user.linkWithCredential(pending.cred)}catch(e){console.warn(e)}pending=null}
@@ -526,7 +526,7 @@ $("main").innerHTML=`<h2>${esc(h.job)}</h2><div class="card"><div class="ring" s
 let v=0;const t=setInterval(()=>{v=Math.min(h.score,v+3);if($("sp"))$("sp").value=v;if(v>=h.score)clearInterval(t)},20);
 const count=()=>{const n=Object.values(h.done||{}).filter(Boolean).length;$("pp").value=n;$("pt").textContent=`Practised ${n} of ${faq.length}`};count();
 document.querySelectorAll("[data-q]").forEach(c=>c.onchange=()=>{(h.done=h.done||{})[c.dataset.q]=c.checked;save();count()});
-if(h.text){const b=document.createElement("button");b.textContent="Download this resume (PDF)";b.onclick=()=>pdf(h.text,db.name+" "+h.job);const n=wc(h.text);if(n<370||n>450){b.disabled=true;b.textContent=`Download needs 370 to 450 words (now ${n})`}$("main").querySelector(".card").append(b)}
+if(h.text){const b=document.createElement("button");b.textContent="Download this resume (PDF)";b.onclick=()=>pdf(h.text,db.name+" "+h.job);const n=wc(h.text);$("main").querySelector(".card").append(b)}
 document.querySelectorAll("[data-s]").forEach(c=>c.onchange=()=>{(db.learned=db.learned||{})[c.dataset.s]=c.checked;(db.steps=db.steps||{})[c.dataset.s]=[c.checked,c.checked,c.checked];save()})}
 window.history.replaceState({v:"welcome"},"");welcome();
 </script><script>
@@ -622,12 +622,12 @@ root.addEventListener("input",dirty);root.addEventListener("click",dirty)})();
 .bento{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;max-width:980px;margin:0 auto 72px;padding:0 20px}.bento div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
 .art{background:linear-gradient(135deg,#080D19,#17307A,#2457E6,#0B1220);background-size:300% 300%;animation:drift 12s ease infinite;color:#fff}.art h1{color:#fff}.art .mock{animation:float 5s ease-in-out infinite;background:var(--card);color:var(--ink);box-shadow:0 30px 60px #0006}
 .center.card>*{animation:pop .5s ease backwards}.center.card>:nth-child(n+3){animation-delay:.1s}.center.card>:nth-child(n+5){animation-delay:.2s}.center.card>:nth-child(n+7){animation-delay:.3s}
-.pp,.ok,#rp{position:fixed;inset:0;z-index:99;display:grid;place-items:center;padding:20px;background:#080d19cc;overflow:auto}
+.pp,.flash,#rp{position:fixed;inset:0;z-index:99;display:grid;place-items:center;padding:20px;background:#080d19cc;overflow:auto}
 .pp>div,#rp>div{background:var(--card);color:var(--ink);border-radius:20px;padding:32px;width:min(400px,100%);text-align:center;box-shadow:0 30px 80px #0008;animation:pop .35s ease both}
 #rp{background:radial-gradient(70% 60% at 50% 0,#2457E6,transparent),#080D19}#rp input{width:100%;box-sizing:border-box}#rp button{width:100%}
-.pp svg,.ok svg,#rp svg{width:72px;fill:none;stroke:#6E9BFF;stroke-width:3}.ok{color:#fff;text-align:center;align-content:center;animation:bye 1.6s forwards}.ok svg{width:120px;stroke-dasharray:220;animation:draw 1s ease both}
+.pp svg,.flash svg,#rp svg{width:72px;fill:none;stroke:#6E9BFF;stroke-width:3}.flash{color:#fff;pointer-events:none;text-align:center;align-content:center;animation:bye 1.6s forwards}.flash svg{width:120px;stroke-dasharray:220;animation:draw 1s ease both}
 @keyframes float{50%{translate:0 -12px}}@keyframes run{to{transform:translateX(-50%)}}@keyframes drift{50%{background-position:100% 100%}}@keyframes draw{from{stroke-dashoffset:220}}@keyframes bye{80%{opacity:1}to{opacity:0}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}.ok{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.flash{display:none}}
 html,body{overflow-x:clip}.lp h1{max-width:17ch;text-wrap:balance}.lp .sheet{background:var(--card);opacity:1}
 </style>
 <script>
