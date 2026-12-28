@@ -411,7 +411,7 @@ root.innerHTML=`<div class="lp"><header><img class="logo big" src="${DARK}" alt=
 <div class="sheet"><strong>Example: Frontend Intern</strong><div class="ring" id="r">40</div><div class="bar" style="width:90%"></div><div class="bar" style="width:70%"></div>${k.map(x=>`<span class="kw">${x}</span>`).join("")}</div></header>
 <div class="mq" aria-hidden="true"><div>${"<b>Python</b><b>Java</b><b>React</b><b>SQL</b><b>Excel</b><b>Figma</b><b>Docker</b><b>Power BI</b>".repeat(4)}</div></div>
 ${step(1,"Paste the job description","ApplyMate picks out the skills the role asks for.",'<i>Skills found</i><span>SQL</span><span>Git</span><span>REST API</span>')}
-${step(2,"Get a resume in your own words","Written from your profile, without copying the job post.",'<i>Your resume</i><u></u><u></u><u></u>')}
+${step(2,"Get a resume in your own words","Written from your profile, without copying the job post.",'<i>Example resume</i><div class="mini"><b>Asha Rao</b><small>Pune | asha@example.com</small><h5>Profile Summary</h5><p>Computer engineering student who builds simple, clear web apps.</p><h5>Projects</h5><p><strong>Library Tracker</strong> (Python, SQL)</p><p>• Built search and due-date reminders.</p><h5>Skills</h5><p>Python, SQL, Git, HTML, CSS</p></div>')}
 ${step(3,"Learn what is missing","Skills you lack stay off the resume and appear below it in red.",'<i>Before the interview</i><span class="rd">Docker</span><span class="rd">AWS</span>')}
 <div class="bento">${[["ATS score","Clear tips to raise it."],["Interview questions","Likely questions for every job."],["One profile","Enter your details once."],["History","Return to any job you checked."]].map(([h,t])=>`<div><h3>${h}</h3><p>${t}</p></div>`).join("")}</div>
 <footer><h2>Your next application <em>starts here.</em></h2>${go}</footer></div>`;
@@ -431,7 +431,7 @@ const fail=x=>say(errors[x.code]||"That did not work: "+x.message);
 const email=()=>$("e").value.trim().toLowerCase();
 $("tl").onclick=()=>login("in");$("ts").onclick=()=>login("up");
 $("eye").onclick=()=>{const show=$("pw").type==="password";$("pw").type=show?"text":"password";$("eye").innerHTML=EYE(show);$("eye").setAttribute("aria-label",show?"Hide password":"Show password")};
-root.insertAdjacentHTML("afterbegin",`<div class="art" aria-hidden="true"><h1>Make every resume fit the job.</h1><div class="mock"><b>Example score <em>92</em></b><i></i><i></i><i></i><span>React</span><span>SQL</span><span>Python</span><span>Git</span></div></div>`);
+root.insertAdjacentHTML("afterbegin",`<div class="art" aria-hidden="true"><h1>Make every resume fit the job.</h1><div class="mock"><b>Example score <em>92</em></b><i></i><i></i><i></i><span>React</span><span>SQL</span><span>Python</span><span>Git</span></div><div class="flow"><div>1 · Paste the job</div><div>2 · Get your resume</div><div>3 · Prepare for the interview</div></div><i class="orb"></i><i class="orb o2"></i></div>`);
 $("m").insertAdjacentHTML("beforebegin",`<p class="or">or continue with</p><div class="soc">${[["google.com","Google"],["oidc.linkedin","LinkedIn"],["github.com","GitHub"]].map(([p,n])=>`<button type="button" class="chip" data-p="${p}">${n}</button>`).join("")}</div><small>By continuing you confirm you are 18 or older and agree to the Terms and Privacy Policy.</small>`);
 root.querySelectorAll("[data-p]").forEach(b=>b.onclick=async()=>{if(!auth){say("Sign-in is not available right now.");return}if($("ag")&&!$("ag").checked){say("Tick the box to agree first.");return}
 const name=b.textContent;try{const{user}=await auth.signInWithPopup(prov(b.dataset.p));await linkPending(user);await enter(user.email||"")}catch(x){console.error(x);
@@ -623,7 +623,7 @@ root.addEventListener("input",dirty);root.addEventListener("click",dirty)})();
 .cta{padding:14px 34px;border-radius:40px!important;background:#2457E6;color:#fff;border:0}
 .mq{overflow:hidden;padding:18px 0;border-bottom:1px solid var(--line)}.mq div{display:flex;gap:48px;width:max-content;animation:run 30s linear infinite;color:var(--mute)}
 .step3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:32px;align-items:center;max-width:980px;margin:72px auto;padding:0 20px}
-.step3>div>span{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--blue);color:var(--on)}.step3 h2{font-size:2rem;margin:12px 0}
+.step3>div:not(.demo)>span{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--blue);color:var(--on)}.step3 h2{font-size:2rem;margin:12px 0}
 .demo{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px;box-shadow:0 24px 50px #2457e61f}.demo i{display:block;margin-bottom:12px;color:var(--mute)}
 .demo span{display:inline-block;padding:8px 14px;margin:4px;border:1px solid var(--blue);border-radius:30px}.demo .rd{color:#d32f2f;border-color:#d32f2f}.demo u{display:block;height:10px;margin:12px 0;border-radius:6px;background:var(--line)}
 .bento{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;max-width:980px;margin:0 auto 72px;padding:0 20px}.bento div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
@@ -649,4 +649,19 @@ const $q=x=>d.querySelector(x);$q("#ps").onclick=async()=>{const p=$q("#p1").val
 if(p.length<8||!/[a-z]/i.test(p)||!/\d/.test(p))return m("Use at least 8 characters with a letter and a number.");if(p!==$q("#p2").value)return m("The two passwords don’t match.");
 try{await a.confirmPasswordReset(code,p);home("Password changed","Log in with your new password.")}catch(e){m(e.message)}}},bad)})();
 </script>
+<style>
+.mini{background:#fff;color:#111;border-radius:8px;padding:16px 18px;font:13px/1.45 "Times New Roman",serif;text-align:left}
+.mini b{display:block;text-align:center;font-size:18px;font-variant:small-caps}.mini small{display:block;text-align:center;color:#555}
+.mini h5{margin:8px 0 3px;font-size:13px;border-bottom:1px solid #333}.mini p{margin:2px 0}
+.mini>*{animation:pop .6s ease both}.mini>:nth-child(n+4){animation-delay:.3s}.mini>:nth-child(n+7){animation-delay:.6s}
+/* one background across the whole sign-in page */
+#root:has(>.art){background:radial-gradient(50% 60% at 20% 20%,#2457E666,transparent),radial-gradient(50% 60% at 85% 85%,#17307A99,transparent),#080D19;background-size:160% 160%;animation:drift 14s ease-in-out infinite;color-scheme:dark;--bg:#080D19;--card:#111A2D;--ink:#EAF0FF;--mute:#9FACC8;--line:#233150;--blue:#6E9BFF;--on:#08101F;color:var(--ink)}
+body:has(#root>.art){background:#080D19!important}body:has(#root>.art) #lf{background:#080D19}
+#root:has(>.art) .art{background:none!important;animation:none!important;position:relative;overflow:hidden}
+.flow{display:grid;gap:10px;width:min(320px,100%)}.flow div{padding:12px 16px;border:1px solid #ffffff26;border-radius:12px;background:#ffffff0f;color:#fff;animation:slide .6s ease both}
+.flow div:nth-child(2){animation-delay:.25s}.flow div:nth-child(3){animation-delay:.5s}
+.orb{position:absolute;width:90px;height:90px;border-radius:50%;background:#6E9BFF2e;left:8%;top:12%;animation:float 7s ease-in-out infinite;pointer-events:none}.orb.o2{width:140px;height:140px;left:auto;right:6%;top:auto;bottom:8%;animation-duration:9s}
+@keyframes slide{from{opacity:0;transform:translateX(-30px)}}
+@media(prefers-reduced-motion:reduce){#root:has(>.art),.mini>*,.flow div,.orb{animation:none!important}}
+</style>
 </body></html>
