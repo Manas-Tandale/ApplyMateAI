@@ -44,3 +44,26 @@
     new MutationObserver(add).observe(root, { childList: true, subtree: true });
     add();
 })();
+
+// Motion: scroll progress, card spotlight, reveal on scroll
+(() => {
+  const bar = document.createElement("div"); bar.id = "fxbar"; document.body.append(bar);
+  const progress = () => { const max = document.documentElement.scrollHeight - innerHeight; bar.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`; };
+  addEventListener("scroll", progress, { passive: true }); addEventListener("resize", progress);
+  addEventListener("pointermove", e => {
+    const c = e.target.closest?.(".card,.tile,.kpi"); if (!c) return;
+    const r = c.getBoundingClientRect(); c.style.setProperty("--mx", e.clientX - r.left + "px"); c.style.setProperty("--my", e.clientY - r.top + "px");
+  });
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !window.IntersectionObserver) return;
+  const seen = new WeakSet();
+  const io = new IntersectionObserver(list => list.forEach(x => {
+    if (!x.isIntersecting) return;
+    io.unobserve(x.target); x.target.style.opacity = "";
+    x.target.animate([{ opacity: 0, translate: "0 32px" }, { opacity: 1, translate: "0 0" }], { duration: 600, easing: "cubic-bezier(.2,.7,.2,1)" });
+  }), { threshold: .08 });
+  const scan = () => { progress(); document.querySelectorAll(".step3,.tile,.kpi,.card").forEach(el => {
+    if (seen.has(el)) return; seen.add(el);
+    if (el.getBoundingClientRect().top > innerHeight) { el.style.opacity = "0"; io.observe(el); }
+  }); };
+  new MutationObserver(scan).observe(document.getElementById("root"), { childList: true, subtree: true }); scan();
+})();
