@@ -30,6 +30,27 @@ root.addEventListener("input", e => { const t = e.target, r = t.dataset.v; if (!
     mark(t, bad(t)); });
 root.addEventListener("change", e => { if (e.target.dataset.v)
     mark(e.target, bad(e.target)); });
+const branchesFor = d => {
+    const L = s => s.split(",");
+    if (/^(B\.Tech|B\.E\.|M\.Tech|M\.E\.|Diploma)$/.test(d)) {
+        const other = L("Computer Applications,Finance,Marketing,Human Resources,Commerce,General");
+        return BRANCHES.filter(b => !other.includes(b));
+    }
+    const map = [
+        [/^(BBA|BMS|MBA)$/, "General Management,Finance,Marketing,Human Resources,Operations,International Business,Business Analytics,Entrepreneurship,Supply Chain Management"],
+        [/^(B\.Com|M\.Com)$/, "Accounting and Finance,Banking and Insurance,Taxation,Financial Markets,Computer Applications,General"],
+        [/^(BCA|MCA)$/, "Computer Applications,Software Development,Data Science,Cloud Computing,Cyber Security,General"],
+        [/^(B\.Sc|M\.Sc)$/, "Physics,Chemistry,Mathematics,Statistics,Biology,Biotechnology,Microbiology,Computer Science,Information Technology,General"],
+        [/^B\.Sc \((Computer Science|IT)\)$/, "Computer Science,Information Technology,Data Science,Cyber Security,General"],
+        [/^(BA|MA)$/, "English,Economics,Psychology,History,Political Science,Sociology,Journalism and Mass Communication,General"],
+        [/^(B\.Pharm|M\.Pharm)$/, "Pharmacy,Pharmaceutics,Pharmacology,Pharmaceutical Chemistry,Pharmacognosy"],
+        [/^B\.Des$/, "Graphic Design,UI/UX Design,Fashion Design,Product Design,Interior Design"],
+        [/^B\.Arch$/, "Architecture"], [/^BHM$/, "Hotel Management"], [/^LLB$/, "Law,Corporate Law,Criminal Law"],
+        [/^MBBS$/, "Medicine"], [/^BDS$/, "Dentistry"], [/^B\.Ed$/, "Education,Science Education,Language Education"]
+    ];
+    const hit = map.find(([re]) => re.test(d));
+    return hit ? L(hit[1]) : BRANCHES;
+};
 function pick(input, options) {
     const sel = document.createElement("select");
     input.before(sel);
@@ -54,14 +75,23 @@ const editors = (p, ctx = {}) => {
         st.sel.addEventListener("picked", () => { reset("city", ci, cities); reset("college", co, colleges); });
     if (ci)
         ci.sel.addEventListener("picked", () => reset("college", co, colleges));
-    if (el("degree"))
-        pick(el("degree"), DEGREES);
-    if (el("branch"))
-        pick(el("branch"), BRANCHES);
+    const dg = el("degree") && pick(el("degree"), DEGREES);
+    const br = el("branch") && pick(el("branch"), branchesFor(val("degree") || db.degree || ""));
+    const yearLabels = () => {
+        const d = val("degree") || db.degree || "Course";
+        [["edustart", " start year"], ["year", " end year"]].forEach(([k, t]) => {
+            const n = el(k) && el(k).closest("label");
+            if (n && n.firstChild.nodeType === 3)
+                n.firstChild.textContent = d + t;
+        });
+    };
+    if (dg)
+        dg.sel.addEventListener("picked", () => { reset("branch", br, () => branchesFor(val("degree"))); yearLabels(); });
     if (el("edustart"))
         pick(el("edustart"), YEARS);
     if (el("year"))
         pick(el("year"), [...YEARS, "Present"]);
+    yearLabels();
     const sk = el("skills");
     if (sk && p === "r_") {
         const box = document.createElement("div");

@@ -4,7 +4,7 @@ function app() {
     signed = true;
     regGo = null;
     nav(view);
-    root.innerHTML = `<div class="app"><aside><strong>${LOGO}</strong>${[["home", "Home"], ["profile", "Profile"], ["history", "History (" + db.history.length + ")"], ["new", "ATS checker"], ["news", "Notifications" + (unread().length ? " (" + unread().length + ")" : "")], ["out", "Sign out"]].map(([k, l]) => `<button data-v="${k}" ${k === view ? 'aria-current="page"' : ""}>${l}</button>`).join("")}</aside><main id="main"></main></div>`;
+    root.innerHTML = `<div class="app"><aside><strong>${LOGO}</strong>${[["home", "Home"], ["profile", "Profile"], ["history", "History (" + db.history.length + ")"], ["new", "ATS checker"], ["edit", "Edit resume"], ["news", "Notifications" + (unread().length ? " (" + unread().length + ")" : "")], ["out", "Sign out"]].map(([k, l]) => `<button data-v="${k}" ${k === view ? 'aria-current="page"' : ""}>${l}</button>`).join("")}</aside><main id="main"></main></div>`;
     root.querySelectorAll("[data-v]").forEach(b => b.onclick = async () => { if (b.dataset.v === "out") {
         draft = null;
         await Promise.race([save(), new Promise(r => setTimeout(r, 3000))]);
@@ -23,6 +23,58 @@ function app() {
         $("main").insertAdjacentHTML("afterbegin", '<p class="card">Your online data could not be loaded. Changes are saved only in this browser for now.</p>');
 }
 const pages = {
+    edit() {
+        $("main").innerHTML = `<h2>Edit resume</h2><div class="card"><p>Upload your resume (PDF or TXT) or paste it below. The download uses the ApplyMate layout, not your original design.</p>
+<label>Resume file<input type="file" id="ef" accept=".pdf,.txt"></label>
+<label>Resume text<textarea id="et" rows="20"></textarea></label>
+<label>What should AI change? (optional)<input id="ei" placeholder="Example: make my summary shorter"></label>
+<p><button id="ea">Edit with AI</button> <button id="eu" class="chip" hidden>Undo AI edit</button> <button id="ed">Download PDF</button></p><p id="em" role="status"></p></div>`;
+        const box = $("et"), msg = $("em");
+        let before = "";
+        box.value = db.editText || "";
+        box.oninput = () => { db.editText = box.value; };
+        $("ef").onchange = async () => {
+            const f = $("ef").files[0];
+            if (!f)
+                return;
+            try {
+                box.value = db.editText = (await read(f)).trim();
+                msg.textContent = box.value ? "Check the text, then edit it." : "No text was found. A scanned PDF cannot be read.";
+            }
+            catch (e) {
+                msg.textContent = "This file could not be read.";
+            }
+        };
+        $("ea").onclick = async () => {
+            const what = $("ei").value.trim(), old = box.value;
+            if (!old.trim() || !what) {
+                msg.textContent = "Add your resume and say what to change.";
+                return;
+            }
+            $("ea").disabled = true;
+            msg.textContent = "Editing…";
+            try {
+                const r = await askAI(`Edit this resume as the user asks. Keep the same plain text layout and headings. Do not invent facts, numbers, skills or experience. Return JSON {"resume": "..."}.\nRequest: ${what}\nResume:\n${old}`);
+                if (typeof r.resume !== "string" || !r.resume.trim())
+                    throw new Error("empty");
+                before = old;
+                box.value = db.editText = r.resume;
+                $("eu").hidden = false;
+                msg.textContent = "Done. Check every line before you download.";
+            }
+            catch (e) {
+                msg.textContent = "AI could not edit it right now. You can still edit by hand.";
+            }
+            $("ea").disabled = false;
+        };
+        $("eu").onclick = () => { box.value = db.editText = before; $("eu").hidden = true; };
+        $("ed").onclick = () => {
+            if (box.value.trim())
+                pdf(box.value, db.name);
+            else
+                msg.textContent = "Add your resume first.";
+        };
+    },
     news() { const seen = db.seen || 0; $("main").innerHTML = `<h2>Notifications</h2>` + UPDATES.map(u => `<div class="card"><h3>${esc(u.title)}${u.id > seen ? ' <span class="tag">New</span>' : ""}</h3><p>${esc(u.text)}</p><small>${esc(u.date)}</small></div>`).join(""); db.seen = Math.max(0, ...UPDATES.map(u => u.id)); save(); root.querySelector("[data-v=news]").textContent = "Notifications"; },
     home() {
         old();
