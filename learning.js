@@ -80,14 +80,24 @@
     steps: win("How to make a resume", `<ol><li>Fill your profile</li><li>Paste the job description</li><li>Generate your resume</li><li>Download the PDF</li></ol>`),
     score: win("Estimated ATS score", `<div class="dial"><span></span></div><small>SKILLS</small><p><em>Python ✓</em><em>SQL ✓</em><em class="miss">Docker</em></p>`)
   };
-  const page = (h, em, items, shot, fx) => `<section class="lpx pg" data-fx="${fx}"><div class="txt"><h2>${h}<em>${em}</em></h2>${items.map(([t, d]) => `<div class="box"><b>${t}</b><p>${d}</p></div>`).join("")}</div>${shots[shot]}</section>`;
-  const html = `<section class="lpx pg hero0" data-fx="pop"><h2>ApplyMate AI</h2></section>`
-    + `<section class="lpx pg hero1" data-fx="pop"><h2>Welcome to ApplyMate AI<em>your job application partner.</em></h2></section>`
-    + page("What ApplyMate AI", "does.", [["Tailored resumes", "Builds a resume around the job description you paste."], ["Estimated ATS score", "Shows how well your resume matches the job."], ["Preparation", "Points out missing skills and gives practice questions."]], "resume", "right")
-    + page("Who should", "use it.", [["Students", "Applying for internships and first jobs."], ["Fresh graduates", "Turning projects and coursework into a clear resume."], ["Job seekers", "Sending applications for different roles."]], "home", "up")
-    + page("Its major", "features.", [["Resume builder and import", "Make a resume for each job, or fill your profile from an old one."], ["Edit resume", "Change your own resume by hand or with AI."], ["ATS checker and history", "Check a resume and return to earlier jobs."]], "edit", "left")
-    + page("How it helps", "job seekers.", [["Saves typing", "Enter your details once and reuse them."], ["Shows the way", "Follow four steps from profile to PDF."], ["Gets you ready", "Practise before the interview call."]], "steps", "pop")
-    + page("Why choose", "ApplyMate AI.", [["One place", "Resume, score, learning and interview practice together."], ["Made for each job", "Not one general resume for every application."], ["Honest", "The score is an estimate, and you check every detail."]], "score", "right");
+  const title = (h, em) => `<h2>${h}<em>${em}</em></h2>`;
+  const sec = (look, fx, h, em, body) => `<section class="lpx pg ${look}" data-fx="${fx}">${title(h, em)}${body}</section>`;
+  const list = items => items.map(([t, d], i) => `<div class="box" style="--i:${i}"><b>${t}</b><p>${d}</p></div>`).join("");
+  const split = (look, fx, h, em, items, shot) => `<section class="lpx pg split2 ${look}" data-fx="${fx}"><div class="txt">${title(h, em)}${list(items)}</div>${shot}</section>`;
+  const html = `<section class="lpx pg hero0" data-fx="pop">${title("Welcome to ApplyMate AI", "your job application partner.")}<p class="go"><button id="go">Get started</button><button id="more" class="ghost">Scroll to explore</button></p></section>`
+    + split("", "right", "What ApplyMate AI", "does.", [["Tailored resumes", "Built around the job description you paste."], ["Estimated ATS score", "Shows how well your resume matches."], ["Preparation", "Missing skills and practice questions."]], shots.resume)
+    + sec("fan", "up", "Who should", "use it.", `<div class="cards">${list([["Students", "Applying for internships and first jobs."], ["Fresh graduates", "Turning projects into a clear resume."], ["Job seekers", "Applying for different roles."]])}</div>${shots.home}`)
+    + sec("orbit", "spin", "Its major", "features.", `<div class="pills">${["Resume builder", "Resume import", "Edit with AI", "ATS checker", "Interview practice", "History"].map((t, i) => `<span style="--i:${i}">${t}</span>`).join("")}</div>`)
+    + split("", "left", "Step 1:", "paste the job.", [["Copy the job description", "Paste it into ApplyMate AI. The important skills get highlighted."]], win("New job", `<p class="jd">We need a <mark>React</mark> intern who knows <mark>JavaScript</mark>, <mark>SQL</mark>, <mark>Git</mark> and <mark>REST API</mark>.</p>`))
+    + split("", "flip", "Step 2:", "get your resume.", [["One click", "Press Get resume. ApplyMate AI reads the job and your profile."]], win("Making your resume", `<p class="click"><em class="solid">Get resume</em><span class="ptr">➤</span></p><div class="scan">${bars([90, 75, 85, 60, 80])}</div><p class="status">Analysing your resume…</p>`))
+    + split("", "pop", "Step 3:", "see your score.", [["Estimated ATS score", "See which skills matched and which are missing. It is not an employer’s system."]], shots.score)
+    + sec("chips", "up", "Step 4:", "find your skill gaps.", `<p>Skills to learn before the interview</p><div class="pills">${["Docker", "TypeScript", "Testing", "REST API"].map((t, i) => `<span style="--i:${i}">${t}</span>`).join("")}</div>`)
+    + sec("road", "left", "Step 5:", "learn and practise.", `<div class="tl">${list([["Pick a skill", "Start with what the job asks most."], ["Learn the basics", "Follow the learning help."], ["Build something small", "Use the skill in a project."], ["Practise questions", "Answer before the interview."]])}</div>`)
+    + sec("sample", "flip", "A quick", "example.", `<div id="slot"></div>`)
+    + split("", "right", "Edit your", "own resume.", [["Your words", "Change it by hand or tell the AI what to change."]], shots.edit)
+    + split("", "spin", "Import an", "old resume.", [["No retyping", "Upload it and check the details filled into your profile."]], win("Resume import", `<div class="file">📄 my_resume.pdf</div><div class="fields">${["Education", "Skills", "Projects", "Experience", "Links"].map((t, i) => `<span style="--i:${i}">${t} ✓</span>`).join("")}</div>`))
+    + sec("zig", "up", "How it helps", "job seekers.", `<div class="tl">${list([["Saves typing", "Enter your details once."], ["Shows the gaps", "Know what your resume lacks."], ["Gets you ready", "Practise before the call."]])}</div>`)
+    + sec("versus", "pop", "Why choose", "ApplyMate AI.", `<div class="cards">${list([["Without it", "One general resume, guessing what is missing, preparing in different places."], ["With it", "A resume for each job, clear skill gaps, and practice in one place."]])}</div>`);
 
   let stop = null;
   const start = (lp, head, foot) => {
@@ -95,6 +105,9 @@
     head.insertAdjacentHTML("beforebegin", html);
     head.classList.add("pg", "last"); head.dataset.fx = "up";
     lp.append(head); head.append(foot);
+    const demo = [...head.children].find(e => e.textContent.includes("Example:"));
+    if (demo) lp.querySelector("#slot").append(demo);
+    else lp.querySelector(".sample").remove();
     const pages = [...lp.querySelectorAll(":scope > .pg")];
     const c = document.createElement("canvas"); c.id = "fxorb"; c.setAttribute("aria-hidden", "true"); lp.append(c);
     let at = 0, lock = 0, y0 = null;
@@ -103,9 +116,14 @@
       const p = pages[at], n = at + dir;
       if (Date.now() < lock || n < 0 || n >= pages.length) return;
       if (dir > 0 ? p.scrollTop + p.clientHeight < p.scrollHeight - 4 : p.scrollTop > 4) return;
-      lock = Date.now() + 900; show(n);
+      lock = Date.now() + 280; show(n);
     };
-    on("wheel", e => { if (Math.abs(e.deltaY) > 10) move(Math.sign(e.deltaY)); }, { passive: true });
+    let prev = 0, when = 0;
+    on("wheel", e => {
+      const d = Math.abs(e.deltaY), now = Date.now(), fresh = now - when > 120 || d > prev * 1.3 || (d >= 80 && d >= prev);
+      prev = d; when = now;
+      if (d > 10 && fresh) move(Math.sign(e.deltaY));
+    }, { passive: true });
     on("touchstart", e => y0 = e.touches[0].clientY, { passive: true });
     on("touchend", e => { const d = y0 - e.changedTouches[0].clientY; if (Math.abs(d) > 50) move(Math.sign(d)); }, { passive: true });
     on("keydown", e => {
@@ -114,27 +132,28 @@
     });
     pages.forEach((p, i) => p.addEventListener("focusin", () => { if (i !== at) show(i); }));
     show(0);
+    lp.querySelector("#more").onclick = () => move(1);
+    lp.querySelector("#go").onclick = () => head.querySelector("button,.cta,a").click();
 
     const g = c.getContext("2d"), N = 1500;
     const pts = Array.from({ length: N }, (_, i) => { const y = 1 - 2 * (i + .5) / N, r = Math.sqrt(1 - y * y), a = i * 2.39996; return [Math.cos(a) * r, y, Math.sin(a) * r]; });
-    const goal = (W, H) => at === 0 ? [W / 2, H / 2, Math.max(W, H) * .52]
-      : at === 1 ? [W / 2, H * .36, Math.min(W, H) * .33]
-      : at === pages.length - 1 ? [W / 2, 0, Math.min(W * .4, H * .26)]
-      : [0, H / 2, Math.min(W * .2, H * .42)];
+    const goal = (W, H) => at === 0 ? [W / 2, H / 2, Math.max(W, H) * .52, Math.max(W, H) * .52]
+      : at === pages.length - 1 ? [W / 2, -H * .04, W * .58, H * .24]
+      : [0, H / 2, Math.min(W * .2, H * .42), Math.min(W * .2, H * .42)];
     let cur = null;
     const draw = t => {
       if (off.signal.aborted) return;
       const W = innerWidth, H = innerHeight;
       if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
       const to = goal(W, H);
-      cur = cur && !still ? cur.map((v, i) => v + (to[i] - v) * .07) : to;
-      const bounce = still ? 0 : Math.sin(t / 420) * cur[2] * .06, a = still ? 0 : t / 2600, T = still ? 0 : t / 600;
+      cur = cur && !still ? cur.map((v, i) => v + (to[i] - v) * .14) : to;
+      const bounce = still ? 0 : Math.sin(t / 420) * cur[3] * .06, a = still ? 0 : t / 2600, T = still ? 0 : t / 600;
       g.clearRect(0, 0, W, H);
       for (const [x, y, z] of pts) {
         const X = x * Math.cos(a) - z * Math.sin(a), Z = x * Math.sin(a) + z * Math.cos(a), d = (Z + 1) / 2;
-        const w = cur[2] * (1 + .14 * Math.sin(4 * y + T) + .1 * Math.sin(5 * x + T * 1.3) + .06 * Math.sin(7 * z - T * .8));
+        const w = (1 + .14 * Math.sin(4 * y + T) + .1 * Math.sin(5 * x + T * 1.3) + .06 * Math.sin(7 * z - T * .8));
         g.globalAlpha = (at === 0 ? .2 : .3) + .65 * d; g.fillStyle = d > .75 ? "#FDBA74" : "#F97316";
-        g.fillRect(cur[0] + X * w, cur[1] + bounce + y * w, 2 + 3 * d, 2 + 3 * d);
+        g.fillRect(cur[0] + X * w * cur[2], cur[1] + bounce + y * w * cur[3], 2 + 3 * d, 2 + 3 * d);
       }
       requestAnimationFrame(draw);
     };

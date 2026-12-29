@@ -110,3 +110,60 @@ html.story .lp{animation:none!important;transform:none!important}
 @media (max-width:760px){.lp .lpx.pg:not(.hero0):not(.hero1){flex-direction:column;justify-content:flex-start;padding:24px 20px 24px 22vw;gap:20px}.lp .pg .txt,.win{flex:none;width:100%}}
 @media (prefers-reduced-motion:reduce){.lp .pg{transition:none;transform:none!important}.win,.win *{animation:none!important}.win .dial{--n:82%;--v:82}}
 html.story #lf{position:fixed;left:0;right:0;bottom:0;margin:0;padding:6px 0;background:transparent!important;z-index:4}
+
+/* Unique pages */
+.lp .pg{transition:opacity .3s,transform .4s cubic-bezier(.2,.9,.25,1.15),visibility .4s}
+.lp .pg[data-fx=spin]{transform:rotate(-25deg) scale(.4)}
+.lp .pg[data-fx=flip]{transform:perspective(900px) rotateY(80deg)}
+.lp .pg.on{transform:none}
+.lp .hero0{padding:0 20px;justify-content:center}
+.lp .hero0 h2{font-size:clamp(2.4rem,6vw,4.6rem);text-align:center}
+.lp .go{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.lp .go button{padding:14px 28px;border-radius:30px}
+.lp .go .ghost{background:#18181B;color:#fff;border:1px solid #FB923C}
+.lp .lpx.pg.split2{flex-direction:row;justify-content:center;gap:4vw;padding:32px 4vw 48px 22vw}
+.lp .lpx.pg:not(.split2):not(.hero0){flex-direction:column;justify-content:safe center;padding:24px 6vw 48px 22vw}
+.lp .cards{display:flex;gap:18px;width:100%;justify-content:center;flex-wrap:wrap}
+.lp .cards .box{flex:1;min-width:180px;max-width:320px}
+.lp .fan .win{flex:none;width:100%;margin-top:28px}
+.lp .fan.on .box{animation:fxfan .7s calc(var(--i)*.12s) both}
+.lp .fan .box:nth-child(1){rotate:-5deg}.lp .fan .box:nth-child(3){rotate:5deg}
+.lp .orbit .pills{position:relative;width:min(520px,60vw);height:min(360px,48vh)}
+.lp .orbit .pills span{position:absolute;left:50%;top:50%;translate:-50% -50%;animation:fxorbit 18s calc(var(--i)*-3s) linear infinite}
+.lp .pills{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.lp .pills span{padding:12px 20px;border-radius:30px;border:1px solid #FB923C;background:#27272A;white-space:nowrap}
+.lp .chips .pills span{font-size:1.3rem;animation:fxbob 2.4s calc(var(--i)*-.6s) ease-in-out infinite}
+.lp .tl{display:grid;gap:14px;width:100%;max-width:520px;border-left:3px solid #FB923C;padding-left:20px;text-align:left}
+.lp .tl .box{padding:10px 16px}
+.lp .road.on .box,.lp .zig.on .box{animation:fxin .6s calc(var(--i)*.25s) both}
+.lp .zig .tl{border:0;max-width:640px}
+.lp .zig .box{max-width:360px}
+.lp .zig .box:nth-child(2){justify-self:end}
+.lp .versus .box:first-child{opacity:.7;border-style:dashed}
+.lp .versus .box:last-child{border:2px solid #FB923C;scale:1.05}
+.lp #slot{width:min(420px,100%)}
+.lp #slot > *{margin:0 auto;animation:fxbob 4s ease-in-out infinite}
+.win mark{background:linear-gradient(#EA580C,#EA580C) left/0 100% no-repeat;color:inherit;padding:1px 3px}
+.on .win mark{animation:fxmark 3s ease infinite}
+.win .click{position:relative}
+.win .ptr{position:absolute;left:90px;top:14px;rotate:-125deg;font-size:22px}
+.on .win .ptr{animation:fxclick 3s infinite}
+.win .scan{position:relative;overflow:hidden;padding-bottom:6px}
+.win .scan::after{content:"";position:absolute;left:0;right:0;height:3px;background:#FB923C;box-shadow:0 0 16px #FB923C;animation:fxscan 2s linear infinite alternate}
+.win .file{border:2px dashed #FB923C;border-radius:10px;padding:14px;text-align:center;margin-top:8px;animation:fxbob 2s ease-in-out infinite}
+.win .fields{display:grid;gap:8px;margin-top:16px}
+.win .fields span{padding:6px 12px;border-radius:8px;background:#3F3F46}
+.on .win .fields span{animation:fxin 3.5s calc(var(--i)*.3s) infinite both}
+.lp header.pg.last{overflow:hidden;justify-content:flex-end;padding:30vh 20px 9vh}
+.lp header.pg.last footer{display:none}
+@keyframes fxfan{from{opacity:0;translate:0 120px}}
+@keyframes fxorbit{0%{left:100%;top:50%}12.5%{left:85%;top:85%}25%{left:50%;top:100%}37.5%{left:15%;top:85%}50%{left:0;top:50%}62.5%{left:15%;top:15%}75%{left:50%;top:0}87.5%{left:85%;top:15%}100%{left:100%;top:50%}}
+@keyframes fxbob{50%{translate:0 -14px}}
+@keyframes fxin{0%{opacity:0;translate:-40px 0}20%,100%{opacity:1;translate:0 0}}
+@keyframes fxmark{0%{background-size:0 100%}40%,100%{background-size:100% 100%}}
+@keyframes fxclick{0%{translate:120px 50px}40%{translate:0 0;scale:1}48%{scale:.7}56%,100%{scale:1}}
+@keyframes fxscan{from{top:0}to{top:100%}}
+@media (max-width:760px){.lp .lpx.pg.split2{flex-direction:column;justify-content:safe center;padding:20px 16px 48px 20vw}.lp .lpx.pg:not(.split2):not(.hero0){padding:20px 16px 48px 20vw}.lp .split2 .txt,.lp .split2 .win{flex:none;width:100%}}
+.lp .tl b{display:block;position:static;color:#FDBA74}
+.lp .fan .win{max-width:360px;margin-top:14px;padding-bottom:8px}
+.lp .fan .win .tiles{display:none}
