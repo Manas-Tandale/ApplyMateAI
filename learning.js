@@ -94,7 +94,6 @@
     + split("", "pop", "Step 3:", "see your score.", [["Estimated ATS score", "See which skills matched and which are missing. It is not an employer’s system."]], shots.score)
     + sec("chips", "up", "Step 4:", "find your skill gaps.", `<p>Skills to learn before the interview</p><div class="pills">${["Docker", "TypeScript", "Testing", "REST API"].map((t, i) => `<span style="--i:${i}">${t}</span>`).join("")}</div>`)
     + sec("road", "left", "Step 5:", "learn and practise.", `<div class="tl">${list([["Pick a skill", "Start with what the job asks most."], ["Learn the basics", "Follow the learning help."], ["Build something small", "Use the skill in a project."], ["Practise questions", "Answer before the interview."]])}</div>`)
-    + sec("sample", "flip", "A quick", "example.", `<div id="slot"></div>`)
     + split("", "right", "Edit your", "own resume.", [["Your words", "Change it by hand or tell the AI what to change."]], shots.edit)
     + split("", "spin", "Import an", "old resume.", [["No retyping", "Upload it and check the details filled into your profile."]], win("Resume import", `<div class="file">📄 my_resume.pdf</div><div class="fields">${["Education", "Skills", "Projects", "Experience", "Links"].map((t, i) => `<span style="--i:${i}">${t} ✓</span>`).join("")}</div>`))
     + sec("zig", "up", "How it helps", "job seekers.", `<div class="tl">${list([["Saves typing", "Enter your details once."], ["Shows the gaps", "Know what your resume lacks."], ["Gets you ready", "Practise before the call."]])}</div>`)
@@ -107,8 +106,7 @@
     head.classList.add("pg", "last"); head.dataset.fx = "up";
     lp.append(head); head.append(foot);
     const demo = [...head.children].find(e => e.textContent.includes("Example:"));
-    if (demo) lp.querySelector("#slot").append(demo);
-    else lp.querySelector(".sample").remove();
+    if (demo) demo.style.setProperty("display", "none", "important");
     const pages = [...lp.querySelectorAll(":scope > .pg")];
     const c = document.createElement("canvas"); c.id = "fxorb"; c.setAttribute("aria-hidden", "true"); lp.append(c);
     let at = 0, lock = 0, y0 = null;

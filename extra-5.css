@@ -262,3 +262,31 @@ html:has(#root>.art),body:has(#root>.art){height:100dvh;overflow:hidden}
 #root:has(>.art) #m{margin:6px 0 0}
 body:has(#root>.art) #lf{margin:0;padding:6px 0;height:36px;box-sizing:border-box;font-size:13px}
 @media (max-height:640px){#root .art .flow{display:none}}
+
+/* Get started background: aurora and moving floor grid */
+.lp header.pg.last{isolation:isolate}
+.lp header.pg.last canvas{display:none!important}
+.lp header.pg.last::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(45% 50% at 20% 55%,#EA580C59,transparent 70%),radial-gradient(40% 45% at 82% 45%,#F59E0B40,transparent 70%),radial-gradient(60% 40% at 50% 100%,#C2410C66,transparent 70%)!important;animation:fxaurora 8s ease-in-out infinite alternate!important}
+.lp header.pg.last::after{content:"";position:absolute;left:-50%;right:-50%;bottom:0;height:42%;z-index:-1;pointer-events:none;background:linear-gradient(#FB923C55 1px,transparent 1px) 0 0/100% 44px,linear-gradient(90deg,#FB923C55 1px,transparent 1px) 0 0/64px 100%;transform:perspective(380px) rotateX(58deg);transform-origin:bottom;-webkit-mask-image:linear-gradient(transparent,#000 70%);mask-image:linear-gradient(transparent,#000 70%);animation:fxfloor 2.5s linear infinite}
+.lp header.pg.last button,.lp header.pg.last .cta{box-shadow:0 0 0 6px #EA580C33,0 10px 40px #EA580C99}
+@keyframes fxaurora{to{opacity:.65;transform:scale(1.15) translateY(-3%)}}
+@keyframes fxfloor{to{background-position:0 44px,0 0}}
+@media (prefers-reduced-motion:reduce){.lp header.pg.last::before,.lp header.pg.last::after{animation:none!important}}
+
+/* Login and sign up: roomier form, legal links below the fold */
+html:has(#root>.art),body:has(#root>.art){height:auto;overflow:auto}
+#root:has(>.art){height:auto!important;min-height:100dvh!important;overflow:visible}
+#root:has(>.art) > .card{max-width:440px;font-size:15.5px;line-height:1.45}
+#root:has(>.art) > .card .logo{height:36px}
+#root:has(>.art) .tabs{margin:16px 0;padding:5px}
+#root:has(>.art) .tabs button{padding:10px}
+#root:has(>.art) > .card h2{font-size:1.45rem;margin:10px 0 6px}
+#root:has(>.art) > .card label{margin:14px 0 4px}
+#root:has(>.art) > .card input:not([type=checkbox]){height:46px;margin-top:6px}
+#root:has(>.art) label:has(#ag){margin:16px 0 0;font-size:13.5px}
+#root:has(>.art) #go{margin:20px 0 10px;padding:12px}
+#root:has(>.art) .or{margin:14px 0 12px}
+#root:has(>.art) .soc{margin-bottom:14px}
+#root:has(>.art) .soc button{padding:11px}
+body:has(#root>.art) #lf{height:auto;padding:18px 0 22px}
+html body #root:has(>.art){min-height:100vh!important;min-height:100dvh!important;align-content:center}
