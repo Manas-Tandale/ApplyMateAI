@@ -263,13 +263,16 @@ html:has(#root>.art),body:has(#root>.art){height:100dvh;overflow:hidden}
 body:has(#root>.art) #lf{margin:0;padding:6px 0;height:36px;box-sizing:border-box;font-size:13px}
 @media (max-height:640px){#root .art .flow{display:none}}
 
-/* Get started background: aurora */
+/* Get started background: black with stars */
 .lp header.pg.last{isolation:isolate}
 .lp header.pg.last canvas{display:none!important}
-.lp header.pg.last::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(45% 50% at 20% 55%,#EA580C59,transparent 70%),radial-gradient(40% 45% at 82% 45%,#F59E0B40,transparent 70%),radial-gradient(60% 40% at 50% 100%,#C2410C66,transparent 70%)!important;animation:fxaurora 8s ease-in-out infinite alternate!important}
+.lp header.pg.last{background:#000!important}
+.lp header.pg.last::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(1px 1px at 30px 40px,#fff,transparent),radial-gradient(1px 1px at 160px 120px,#fff9,transparent),radial-gradient(1.5px 1.5px at 250px 210px,#fffc,transparent),radial-gradient(1px 1px at 90px 260px,#fff7,transparent);background-size:310px 290px;animation:fxtwinkle 3s ease-in-out infinite alternate}
+.lp header.pg.last::after{content:"";position:absolute;top:18%;left:85%;width:140px;height:1px;z-index:-1;pointer-events:none;background:linear-gradient(90deg,#fff,transparent);opacity:0;animation:fxshoot 6s ease-in infinite}
+@keyframes fxtwinkle{from{opacity:.25}to{opacity:.8}}
+@keyframes fxshoot{0%{opacity:0;transform:rotate(-30deg) translateX(0)}4%{opacity:1}18%,100%{opacity:0;transform:rotate(-30deg) translateX(-600px)}}
 .lp header.pg.last button,.lp header.pg.last .cta{box-shadow:0 0 0 6px #EA580C33,0 10px 40px #EA580C99}
-@keyframes fxaurora{to{opacity:.65;transform:scale(1.15) translateY(-3%)}}
-@media (prefers-reduced-motion:reduce){.lp header.pg.last::before{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.lp header.pg.last::before,.lp header.pg.last::after{animation:none!important}}
 
 /* Login and sign up: roomier form, legal links below the fold */
 html:has(#root>.art),body:has(#root>.art){height:auto;overflow:auto}
