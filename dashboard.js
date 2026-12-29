@@ -127,6 +127,13 @@ ${card("Skills", list(db.skills).map(x => `<span class="tag">${esc(x)}</span>`).
 ${card("Work experience", show("exp", db.exp), "wide")}${card("Projects", show("projects", db.projects), "wide")}
 ${card("Certifications", show("quals", db.quals))}${card("Achievements", show("achievements", db.achievements))}
 ${card("Activities", row("Leadership", db.leadership))}${card("Links", linkRow("LinkedIn", db.linkedin) + linkRow("GitHub", db.github) + linkRow("Portfolio", db.portfolio))}</div>`;
+        $("main").querySelector(".pgrid").insertAdjacentHTML("beforebegin", `<div class="card"><h3>Update from your resume</h3><div id="imp"></div></div>`);
+        resumePicker($("imp"), data => {
+            const box = $("imp");
+            box.innerHTML = `<p>Check what was found. Saving replaces these details in your profile.</p>${F.filter(([k]) => data[k]).map(([k, l]) => `<div class="info"><span>${l}</span><strong style="white-space:pre-line">${esc(data[k])}</strong></div>`).join("")}<p><button id="is">Save to profile</button> <button id="ic" class="chip">Cancel</button></p>`;
+            $("is").onclick = () => { Object.assign(db, data); save(); app(); };
+            $("ic").onclick = () => app();
+        });
         $("ed").onclick = () => pages.profile(true);
         $("main").querySelectorAll("[data-e]").forEach(b => b.onclick = () => pages.profile(true, b.dataset.e.split(",")));
     },
@@ -157,6 +164,60 @@ ${card("Activities", row("Leadership", db.leadership))}${card("Links", linkRow("
         $("b").onclick = check;
     }
 };
+async function resumeLinks(f) {
+    if (!/\.pdf$/i.test(f.name))
+        return [];
+    const d = await pdfjsLib.getDocument({ data: await f.arrayBuffer(), isEvalSupported: false }).promise, out = [];
+    for (let i = 1; i <= d.numPages; i++)
+        (await (await d.getPage(i)).getAnnotations()).forEach(a => a.url && out.push(a.url));
+    return out;
+}
+async function fromResume(f) {
+    const text = (await read(f)).trim();
+    if (!text)
+        throw new Error("No text found. A scanned PDF cannot be read.");
+    const links = await resumeLinks(f);
+    const r = await askAI(`Copy details from this resume into JSON. Use only what is written there, never invent. Use "" or [] when missing.
+Shape: {"name":"","phone":"","city":"","state":"","degree":"","branch":"","college":"","edustart":"YYYY","year":"YYYY, the course end year","cgpa":"","skills":[],"coursework":[],"linkedin":"","github":"","portfolio":"","leadership":[],"exp":[{"t":"role","u":"company","s":"Mon YYYY","e":"Mon YYYY or Present","b":["point"]}],"projects":[{"t":"title","u":"tools","s":"","e":"","l":"live link","g":"GitHub link","b":["point"]}],"quals":[{"t":"certificate","l":""}],"achievements":[{"t":"","l":""}]}
+Write degree like B.Tech, B.E., BBA, B.Com, BCA or MBA. Write phone as 10 digits without the country code.
+Links in the file: ${links.join(" ")}
+Resume:
+${text.slice(0, 20000)}`);
+    const out = {}, str = v => Array.isArray(v) ? v.join(", ") : String(v || "").trim();
+    ["name", "phone", "city", "state", "degree", "branch", "college", "edustart", "year", "cgpa", "skills", "coursework", "linkedin", "github", "portfolio"].forEach(k => { if (str(r[k]))
+        out[k] = str(r[k]); });
+    if (str(r.leadership))
+        out.leadership = [].concat(r.leadership).join("\n");
+    ["exp", "projects", "quals", "achievements"].forEach(k => {
+        const v = [].concat(r[k] || []).filter(o => o && o.t).map(o => pack(k, Object.assign(Object.assign({}, o), { b: [].concat(o.b || []).join("\n") }))).join("\n");
+        if (v)
+            out[k] = v;
+    });
+    if (!Object.keys(out).length)
+        throw new Error("No details found in this resume.");
+    return out;
+}
+function resumePicker(box, done) {
+    box.innerHTML = `<label>Your resume (PDF or TXT)<input type="file" accept=".pdf,.txt"></label><p><small>The resume text is sent to Google’s AI to read your details.</small></p><p role="status"></p>`;
+    const input = box.querySelector("input"), msg = box.querySelector('[role="status"]');
+    input.onchange = async () => {
+        if (!input.files[0])
+            return;
+        input.disabled = true;
+        msg.textContent = "Reading your resume…";
+        try {
+            const data = await fromResume(input.files[0]);
+            if (box.isConnected)
+                done(data);
+        }
+        catch (e) {
+            console.warn(e);
+            msg.textContent = "Could not read your resume. Try again or fill in the details yourself.";
+            input.disabled = false;
+            input.value = "";
+        }
+    };
+}
 async function read(f) {
     if (!/\.pdf$/i.test(f.name))
         return f.text();

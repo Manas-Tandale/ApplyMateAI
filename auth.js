@@ -243,7 +243,12 @@ function register() {
         };
     };
     regGo = n => { step = n; draw(); };
-    draw();
+    const choose = () => {
+        root.innerHTML = `<div class="center card pop" style="margin-top:6vh"><h2>How do you want to create your profile?</h2><p><button id="own">Start writing my profile</button> <button id="use">Use my old resume</button></p><div id="imp"></div></div>`;
+        $("own").onclick = () => draw();
+        $("use").onclick = () => resumePicker($("imp"), data => { Object.assign(d, data); draw(); });
+    };
+    choose();
 }
 const F = [["name", "Full name"], ["state", "State"], ["city", "City"], ["degree", "Degree"], ["branch", "Branch"], ["college", "College"], ["edustart", "Course start year"], ["year", "Course end year"], ["skills", "Skills (comma separated)"], ["coursework", "Relevant coursework (comma separated)"], ["exp", "Work experience (one per line)"], ["projects", "Projects (one per line)"], ["quals", "Certificates (one per line)"], ["phone", "Phone number (10 digits, +91 is added)"], ["cgpa", "CGPA"], ["portfolio", "Portfolio link"], ["achievements", "Achievements (one per line)"], ["leadership", "Leadership and activities"], ["linkedin", "LinkedIn"], ["github", "GitHub"]];
 function old() { if (!db.v3) {
