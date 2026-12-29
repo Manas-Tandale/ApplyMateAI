@@ -28,17 +28,21 @@ const pages = {
 <label>Resume file<input type="file" id="ef" accept=".pdf,.txt"></label>
 <label>Resume text<textarea id="et" rows="20"></textarea></label>
 <label>What should AI change? (optional)<input id="ei" placeholder="Example: make my summary shorter"></label>
-<p><button id="ea">Edit with AI</button> <button id="eu" class="chip" hidden>Undo AI edit</button> <button id="ed">Download PDF</button></p><p id="em" role="status"></p></div>`;
+<p><button id="ea">Edit with AI</button> <button id="eu" class="chip" hidden>Undo AI edit</button> <button id="ed">Download PDF</button></p><p id="em" role="status"></p></div><div class="card"><h3>Preview</h3><div id="ec"></div><div id="ep" class="cv"></div></div>`;
         const box = $("et"), msg = $("em");
         let before = "";
         box.value = db.editText || "";
-        box.oninput = () => { db.editText = box.value; };
+        let timer;
+        const show = () => { clearTimeout(timer); timer = setTimeout(() => renderCV($("ep"), box.value), 400); };
+        box.oninput = () => { db.editText = box.value; show(); };
+        show();
         $("ef").onchange = async () => {
             const f = $("ef").files[0];
             if (!f)
                 return;
             try {
                 box.value = db.editText = (await read(f)).trim();
+                show();
                 msg.textContent = box.value ? "Check the text, then edit it." : "No text was found. A scanned PDF cannot be read.";
             }
             catch (e) {
@@ -60,14 +64,17 @@ const pages = {
                 before = old;
                 box.value = db.editText = r.resume;
                 $("eu").hidden = false;
-                msg.textContent = "Done. Check every line before you download.";
+                msg.textContent = "Done. See the changes and preview below.";
+                show();
+                const a = old.split("\n"), b = r.resume.split("\n"), line = (x, c, m) => `<p class="${c}">${m} ${esc(x)}</p>`;
+                $("ec").innerHTML = "<strong>What changed</strong>" + a.filter(x => x.trim() && !b.includes(x)).map(x => line(x, "cut", "−")).join("") + b.filter(x => x.trim() && !a.includes(x)).map(x => line(x, "add", "+")).join("");
             }
             catch (e) {
                 msg.textContent = "AI could not edit it right now. You can still edit by hand.";
             }
             $("ea").disabled = false;
         };
-        $("eu").onclick = () => { box.value = db.editText = before; $("eu").hidden = true; };
+        $("eu").onclick = () => { box.value = db.editText = before; $("eu").hidden = true; $("ec").innerHTML = ""; show(); };
         $("ed").onclick = () => {
             if (box.value.trim())
                 pdf(box.value, db.name);
@@ -87,7 +94,7 @@ ${news ? `<div class="card"><strong>New update: ${esc(news.title)}</strong><p>${
 <div class="kpis">${[[db.history.length, "Jobs checked", "history"], [best, "Best score", "history"], [miss.length, "Profile details to add", "profile"]].map(([n, l, v]) => `<button class="kpi" data-go="${v}"><strong>${n}</strong>${l}</button>`).join("")}</div>
 ${miss.length ? `<div class="card"><h3>Complete your profile</h3><progress max="100" value="${pc}"></progress><p>${miss.map(m => `<span class="tag">${esc(m)}</span>`).join("")}</p><button id="cp" class="chip">Add now</button></div>` : ""}
 <div class="card" id="nf"></div>
-<h2>Explore</h2><div class="tiles">${[["new", "Score your resume", "Upload a resume and check it against a job."], ["history", "Your history", "Return to any application."], ["profile", "Your profile", "Keep your details up to date."], ["news", "What’s new", "See the latest updates."]].map(([v, h, t]) => `<button class="card tile go" data-go="${v}"><h3>${h}</h3><p>${t}</p></button>`).join("")}</div>`;
+<h2>Explore</h2><div class="tiles">${[["new", "Score your resume", "Upload a resume and check it against a job."], ["history", "Your history", "Return to any application."], ["profile", "Your profile", "Keep your details up to date."], ["news", "What’s new", "See the latest updates."], ["edit", "Edit your resume", "Change it with AI and preview it."], ["history", "Practise interviews", "Open a past job to see its questions."]].map(([v, h, t]) => `<button class="card tile go" data-go="${v}"><h3>${h}</h3><p>${t}</p></button>`).join("")}</div><div class="card tips"><h3>Before you apply</h3><ul><li>Match your skills to the job description.</li><li>Add numbers to your project results where you can.</li><li>Check your email, phone number and links.</li><li>Practise two interview questions aloud.</li></ul></div>`;
         $("main").querySelectorAll("[data-go]").forEach(b => b.onclick = () => { view = b.dataset.go; app(); });
         $("go1").onclick = () => { $("nf").scrollIntoView({ behavior: "smooth" }); $("mj").focus({ preventScroll: true }); };
         make($("nf"));
@@ -260,7 +267,7 @@ async function check() {
         return;
     }
     const { score, found, fix } = scoreText(t, asked, jd, job);
-    const h = { fix, job, score, date: new Date().toLocaleDateString("en-IN"), asked, found };
+    const h = { text: t, fix, job, score, date: new Date().toLocaleDateString("en-IN"), asked, found };
     db.history.unshift(h);
     save();
     view = "history";
@@ -281,7 +288,9 @@ function detail(h) {
     const count = () => { const n = Object.values(h.done || {}).filter(Boolean).length; $("pp").value = n; $("pt").textContent = `Practised ${n} of ${faq.length}`; };
     count();
     document.querySelectorAll("[data-q]").forEach(c => c.onchange = () => { (h.done = h.done || {})[c.dataset.q] = c.checked; save(); count(); });
+    $("main").querySelector(".card").insertAdjacentHTML("afterend", `<div class="card"><h3>Your resume</h3><div id="hv" class="cv">${h.text ? "" : "<p>The resume was not saved for this older check.</p>"}</div></div>`);
     if (h.text) {
+        renderCV($("hv"), h.text);
         const b = document.createElement("button");
         b.textContent = "Download this resume (PDF)";
         b.onclick = () => pdf(h.text, db.name + " " + h.job);
@@ -292,3 +301,19 @@ function detail(h) {
 }
 window.history.replaceState({ v: "welcome" }, "");
 welcome();
+
+async function renderCV(el, text) {
+    if (!el || !window.pdfjsLib) return;
+    const run = el.run = (el.run || 0) + 1;
+    if (!text.trim()) { el.replaceChildren(); return; }
+    try {
+        const doc = await pdfjsLib.getDocument({ data: makeDoc(text).output("arraybuffer"), isEvalSupported: false, standardFontDataUrl: "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/" }).promise, pages = [];
+        for (let n = 1; n <= doc.numPages; n++) {
+            const page = await doc.getPage(n), vp = page.getViewport({ scale: 2 }), c = document.createElement("canvas");
+            c.width = vp.width; c.height = vp.height;
+            await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+            pages.push(c);
+        }
+        if (el.run === run) el.replaceChildren(...pages);
+    } catch (e) { el.textContent = "Preview could not be shown."; }
+}
