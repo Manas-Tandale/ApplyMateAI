@@ -3,11 +3,11 @@
 .mini h5{margin:8px 0 3px;font-size:13px;border-bottom:1px solid #333}.mini p{margin:2px 0}
 .mini>*{animation:pop .6s ease both}.mini>:nth-child(n+4){animation-delay:.3s}.mini>:nth-child(n+7){animation-delay:.6s}
 /* one background across the whole sign-in page */
-#root:has(>.art){background:radial-gradient(50% 60% at 20% 20%,#2457E666,transparent),radial-gradient(50% 60% at 85% 85%,#17307A99,transparent),#080D19;background-size:160% 160%;animation:drift 14s ease-in-out infinite;color-scheme:dark;--bg:#080D19;--card:#111A2D;--ink:#EAF0FF;--mute:#9FACC8;--line:#233150;--blue:#6E9BFF;--on:#08101F;color:var(--ink)}
-body:has(#root>.art){background:#080D19!important}body:has(#root>.art) #lf{background:#080D19}
+#root:has(>.art){background:radial-gradient(50% 60% at 20% 20%,#EA580C66,transparent),radial-gradient(50% 60% at 85% 85%,#33415599,transparent),#1E293B;background-size:160% 160%;animation:drift 14s ease-in-out infinite;color-scheme:dark;--bg:#1E293B;--card:#111A2D;--ink:#EAF0FF;--mute:#9FACC8;--line:#233150;--blue:#FB923C;--on:#1E293B;color:var(--ink)}
+body:has(#root>.art){background:#1E293B!important}body:has(#root>.art) #lf{background:#1E293B}
 #root:has(>.art) .art{background:none!important;animation:none!important;position:relative;overflow:hidden}
 .flow{display:grid;gap:10px;width:min(320px,100%)}.flow div{padding:12px 16px;border:1px solid #ffffff26;border-radius:12px;background:#ffffff0f;color:#fff;animation:slide .6s ease both}
 .flow div:nth-child(2){animation-delay:.25s}.flow div:nth-child(3){animation-delay:.5s}
-.orb{position:absolute;width:90px;height:90px;border-radius:50%;background:#6E9BFF2e;left:8%;top:12%;animation:float 7s ease-in-out infinite;pointer-events:none}.orb.o2{width:140px;height:140px;left:auto;right:6%;top:auto;bottom:8%;animation-duration:9s}
+.orb{position:absolute;width:90px;height:90px;border-radius:50%;background:#FB923C2e;left:8%;top:12%;animation:float 7s ease-in-out infinite;pointer-events:none}.orb.o2{width:140px;height:140px;left:auto;right:6%;top:auto;bottom:8%;animation-duration:9s}
 @keyframes slide{from{opacity:0;transform:translateX(-30px)}}
 @media(prefers-reduced-motion:reduce){#root:has(>.art),.mini>*,.flow div,.orb{animation:none!important}}

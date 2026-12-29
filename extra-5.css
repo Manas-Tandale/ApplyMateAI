@@ -5,9 +5,9 @@
 
 /* Motion and effects */
 html{scroll-behavior:smooth}
-#fxbar{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#5B8DEF,#9b7bff);z-index:50;pointer-events:none}
+#fxbar{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#F97316,#FBBF24);z-index:50;pointer-events:none}
 .lp header{position:relative;isolation:isolate}
-.lp header::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(40% 55% at 25% 35%,#5B8DEF33,transparent 70%),radial-gradient(35% 50% at 75% 60%,#9b7bff2b,transparent 70%);animation:fxglow 9s ease-in-out infinite alternate}
+.lp header::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(40% 55% at 25% 35%,#F9731633,transparent 70%),radial-gradient(35% 50% at 75% 60%,#FBBF242b,transparent 70%);animation:fxglow 9s ease-in-out infinite alternate}
 .lp header>*{animation:fxrise .7s ease backwards}
 .lp header>:nth-child(2){animation-delay:.1s}
 .lp header>:nth-child(3){animation-delay:.2s}
@@ -15,11 +15,11 @@ html{scroll-behavior:smooth}
 @keyframes fxrise{from{opacity:0;translate:0 24px}}
 @keyframes fxglow{to{opacity:.55;scale:1.08}}
 button,.cta{transition:scale .15s,box-shadow .2s,filter .2s}
-button:not(:disabled):hover{box-shadow:0 6px 18px #5B8DEF40;filter:brightness(1.08)}
+button:not(:disabled):hover{box-shadow:0 6px 18px #F9731640;filter:brightness(1.08)}
 button:not(:disabled):active{scale:.96}
-.card,.tile,.kpi{background-image:radial-gradient(260px circle at var(--mx,-300px) var(--my,-300px),#5B8DEF1f,transparent 70%)}
+.card,.tile,.kpi{background-image:radial-gradient(260px circle at var(--mx,-300px) var(--my,-300px),#F973161f,transparent 70%)}
 .tile,.kpi{transition:translate .2s,box-shadow .2s}
-.tile:hover,.kpi:hover{translate:0 -4px;box-shadow:0 10px 26px #5B8DEF33}
+.tile:hover,.kpi:hover{translate:0 -4px;box-shadow:0 10px 26px #F9731633}
 .info{transition:padding .2s}
 .info:hover{padding-left:8px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.lp header::before,.lp header>*{animation:none}}
@@ -27,13 +27,27 @@ button:not(:disabled):active{scale:.96}
 /* Home page story */
 .lpx{max-width:920px;margin:0 auto;padding:12vh 20px;text-align:center}
 .lpx h2{font-size:clamp(1.9rem,4.5vw,3.2rem);line-height:1.15;margin:0 0 12px}
-.lpx h2 em{display:block;font-family:"Instrument Serif",serif;font-weight:400;color:#5B8DEF}
+.lpx h2 em{display:block;font-family:"Instrument Serif",serif;font-weight:400;color:#F97316}
 .lpx>p{color:var(--mute);max-width:52ch;margin:0 auto 32px}
 .lpx .rows{text-align:left;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 .lpx .box,.lpx details{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--card)}
 .lpx .box b{display:flex;justify-content:space-between}
-.lpx .box i{display:block;height:6px;margin-top:10px;border-radius:6px;background:linear-gradient(90deg,#5B8DEF,#9b7bff);width:var(--w);transform-origin:0 50%}
+.lpx .box i{display:block;height:6px;margin-top:10px;border-radius:6px;background:linear-gradient(90deg,#F97316,#FBBF24);width:var(--w);transform-origin:0 50%}
 .lpx .box p{color:var(--mute);margin:8px 0 0}
 .lpx details{text-align:left;margin-bottom:10px}
 .lpx summary{cursor:pointer;font-weight:600}
 #fxorb{display:block;margin:0 auto;width:min(360px,80vw);height:min(360px,80vw)}
+
+/* Orange and slate theme */
+:root,:root[data-theme],:root:not([data-theme="light"]){--bg:#64748B!important;--card:#1E293B!important;--ink:#F8FAFC!important;--mute:#E2E8F0!important;--line:#475569!important;--blue:#FB923C!important;--mint:#FB923C!important;--on:#1E293B!important;color-scheme:dark!important}
+html,body,.lp{background:#64748B!important;color:#F8FAFC}
+.lpx h2 em,.lp h1 em{color:#FED7AA!important}
+.lp header,.lp footer,.art,body::before{background:#64748B!important}
+.lp header p,.lp footer{color:#F8FAFC!important}
+.art,.art h2{color:#fff}
+img[alt*="ApplyMate"],.logo{filter:drop-shadow(0 0 1px #fff)}
+.hh .chip,.hero .chip,main button.chip{color:#fff!important;border-color:#CBD5E1!important}
+.kpi:not(.card) strong,.kpi:not(.card) b{color:#FED7AA!important}
+body:has(#root>.art),#root:has(>.art),body:has(#root>.art) #lf{background:#64748B!important;animation:none!important}
+#root .ghost{color:#fff!important;border-color:#E2E8F0!important}
+.tabs button:not([aria-selected="true"]):not(.on),.or{color:#F8FAFC!important}

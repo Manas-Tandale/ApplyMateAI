@@ -20,7 +20,7 @@
                 for (let i = 0; i < cols; i++) {
                     const u = i / (cols - 1) - .5, wave = Math.sin(u * 7 + s + z * 3) * .6 + Math.sin(u * 13 - s * 1.4 + z * 5) * .4, x = W / 2 + u * W * (1.05 + z * .7), y = H * (.2 + z * .68) + wave * H * .06 * (.4 + z), clear = Math.min(1, .3 + Math.abs(x - W / 2) / (W * .38));
                     g.globalAlpha = (.1 + z * .55) * clear * (.55 + .225 * (wave + 1));
-                    g.fillStyle = wave > .35 ? "#8FB4FF" : "#4C7BF3";
+                    g.fillStyle = wave > .35 ? "#FDBA74" : "#F97316";
                     g.beginPath();
                     g.arc(x, y, .6 + z * 1.5, 0, 7);
                     g.fill();
@@ -86,7 +86,7 @@
     const draw = t => {
       if (!c.isConnected) return;
       if (shown || still) {
-        g.clearRect(0, 0, 720, 720); g.fillStyle = "#5B8DEF";
+        g.clearRect(0, 0, 720, 720); g.fillStyle = "#F97316";
         const a = still ? 0 : t / 4000;
         for (const [x, y, z] of pts) {
           const X = x * Math.cos(a) - z * Math.sin(a), Z = x * Math.sin(a) + z * Math.cos(a), w = 280 * (1 + .1 * Math.sin(5 * y + t / 700));

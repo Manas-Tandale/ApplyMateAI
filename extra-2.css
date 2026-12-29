@@ -1,5 +1,5 @@
-:root{--bg:#F7F8FA;--card:#fff;--ink:#111827;--mute:#55617a;--line:#dfe4ee;--blue:#1D4ED8;--mint:#1D4ED8;--on:#fff}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0F1522;--card:#161E2E;--ink:#E6EAF2;--mute:#9aa6bd;--line:#26314a;--blue:#5B8DEF;--mint:#5B8DEF;--on:#0F1522}.err{color:#ff8080}}
+:root{--bg:#F7F8FA;--card:#fff;--ink:#111827;--mute:#55617a;--line:#dfe4ee;--blue:#C2410C;--mint:#C2410C;--on:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0F1522;--card:#161E2E;--ink:#E6EAF2;--mute:#9aa6bd;--line:#26314a;--blue:#F97316;--mint:#F97316;--on:#0F1522}.err{color:#ff8080}}
 body,button,input,textarea,select,h1,h2,h3,.brand,aside strong,.kpi strong,.ring,.avatar,.hh .ring small{font-family:"IBM Plex Sans",system-ui,sans-serif}
 h1,h2,h3{font-weight:600;letter-spacing:-.01em}h3{color:var(--ink)}.paper h2,.paper h4{font-family:"Times New Roman",serif}
 body{background:radial-gradient(70vw 60vh at 85% 0,color-mix(in srgb,var(--blue) 15%,transparent),transparent),radial-gradient(60vw 60vh at 0 100%,color-mix(in srgb,var(--blue) 9%,transparent),transparent),var(--bg);background-attachment:fixed;min-height:100vh}
