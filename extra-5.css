@@ -38,16 +38,17 @@ button:not(:disabled):active{scale:.96}
 .lpx summary{cursor:pointer;font-weight:600}
 #fxorb{display:block;margin:0 auto;width:min(360px,80vw);height:min(360px,80vw)}
 
-/* Orange and slate theme */
-:root,:root[data-theme],:root:not([data-theme="light"]){--bg:#64748B!important;--card:#1E293B!important;--ink:#F8FAFC!important;--mute:#E2E8F0!important;--line:#475569!important;--blue:#FB923C!important;--mint:#FB923C!important;--on:#1E293B!important;color-scheme:dark!important}
-html,body,.lp{background:#64748B!important;color:#F8FAFC}
+/* Orange and charcoal theme */
+:root,:root[data-theme],:root:not([data-theme="light"]){--bg:#18181B!important;--card:#27272A!important;--ink:#F8FAFC!important;--mute:#E2E8F0!important;--line:#3F3F46!important;--blue:#FB923C!important;--mint:#FB923C!important;--on:#27272A!important;color-scheme:dark!important}
+html,body,.lp{background:#18181B!important;color:#F8FAFC}
 .lpx h2 em,.lp h1 em{color:#FED7AA!important}
-.lp header,.lp footer,.art,body::before{background:#64748B!important}
+.lp header,.lp footer,.art,body::before{background:#18181B!important}
 .lp header p,.lp footer{color:#F8FAFC!important}
 .art,.art h2{color:#fff}
-img[alt*="ApplyMate"],.logo{filter:drop-shadow(0 0 1px #fff)}
 .hh .chip,.hero .chip,main button.chip{color:#fff!important;border-color:#CBD5E1!important}
 .kpi:not(.card) strong,.kpi:not(.card) b{color:#FED7AA!important}
-body:has(#root>.art),#root:has(>.art),body:has(#root>.art) #lf{background:#64748B!important;animation:none!important}
+body:has(#root>.art),#root:has(>.art),body:has(#root>.art) #lf{background:#18181B!important;animation:none!important}
 #root .ghost{color:#fff!important;border-color:#E2E8F0!important}
 .tabs button:not([aria-selected="true"]):not(.on),.or{color:#F8FAFC!important}
+.art .mock,.lp .sheet,.mock{background:#27272A!important;color:#F4F4F5!important}
+#root input:not([type=checkbox]):not([type=radio]),#root textarea,#root select{background-color:#1F1F23!important;color:#F4F4F5!important;border-color:#3F3F46!important}
