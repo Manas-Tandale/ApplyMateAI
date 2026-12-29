@@ -52,3 +52,16 @@ body:has(#root>.art),#root:has(>.art),body:has(#root>.art) #lf{background:#18181
 .tabs button:not([aria-selected="true"]):not(.on),.or{color:#F8FAFC!important}
 .art .mock,.lp .sheet,.mock{background:#27272A!important;color:#F4F4F5!important}
 #root input:not([type=checkbox]):not([type=radio]),#root textarea,#root select{background-color:#1F1F23!important;color:#F4F4F5!important;border-color:#3F3F46!important}
+
+/* Full-screen home pages */
+html.story{scroll-snap-type:y mandatory}
+.lp .pg{min-height:100vh;min-height:100svh;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative}
+.lp .lpx.pg{padding:48px 20px 72px}
+.lp .pg .rows{width:100%;margin-top:20px}
+.lp #fxorb{width:min(440px,80vw,50vh);height:min(440px,80vw,50vh)}
+.lp .down{position:absolute;bottom:20px;font-size:28px;color:#FB923C;animation:fxdown 1.4s ease-in-out infinite}
+@keyframes fxdown{50%{translate:0 10px}}
+.lp > :not(.pg):not(footer){display:none!important}
+.lp > footer{scroll-snap-align:end}
+@media (prefers-reduced-motion:reduce){.lp .down{animation:none}}
+.lp section.lpx.pg{background:transparent!important;color:#F4F4F5!important;width:100%!important;max-width:920px!important;margin:0 auto!important;border:0!important;box-shadow:none!important}

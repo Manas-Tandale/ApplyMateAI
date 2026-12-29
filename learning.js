@@ -68,29 +68,31 @@
   new MutationObserver(scan).observe(document.getElementById("root"), { childList: true, subtree: true }); scan();
 })();
 
-// Home page: more about ApplyMate, shown while scrolling
+// Home page: full-screen intro, one page per topic, then Get started
 (() => {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const sec = (h, em, p, body) => `<section class="lpx"><h2>${h}<em>${em}</em></h2><p>${p}</p>${body}</section>`;
-  const box = (t, v, extra) => `<div class="box"><b>${t}<span>${v}</span></b>${extra}</div>`;
-  const html = `<section class="lpx"><canvas id="fxorb" width="720" height="720" aria-hidden="true"></canvas><h2>Meet ApplyMate<em>your job application partner.</em></h2></section>`
-    + sec("How you use it,", "from start to finish.", "Four steps for every job you apply to.", `<div class="rows">${[["1. Sign up", "Create your account with email, Google, LinkedIn or GitHub."], ["2. Fill your profile", "Add education, skills, projects and experience once."], ["3. Add a job", "Paste the job description to get a resume made for it."], ["4. Download and prepare", "Save the PDF, learn missing skills and practise questions."]].map(([t, d]) => box(t, "", `<p>${d}</p>`)).join("")}</div>`)
-    + sec("Know what your score", "is made of.", "The estimated score checks these parts of your resume. It is not an employer’s system.", `<div class="rows">${[["Keywords", 45], ["Sections", 12], ["Job title", 10], ["Job wording", 10], ["Contact details", 8], ["Results", 5], ["Action verbs", 5], ["Length", 5]].map(([t, n]) => box(t, n + " marks", `<i style="--w:${n / 45 * 100}%"></i>`)).join("")}</div>`)
-    + sec("Questions you may have,", "answered.", "", [["Do I enter my details every time?", "No. Fill your profile once and reuse it for each job."], ["What happens to skills I don’t have?", "They are shown in red so you can learn them. You can list them as currently learning."], ["Can I see old applications?", "Yes. History keeps the jobs you checked."], ["Can I download my resume?", "Yes, as a PDF."]].map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join(""));
+  const page = (h, em, items) => `<section class="lpx pg"><h2>${h}<em>${em}</em></h2><div class="rows">${items.map(([t, d]) => `<div class="box"><b>${t}</b><p>${d}</p></div>`).join("")}</div><span class="down" aria-hidden="true">↓</span></section>`;
+  const intro = `<section class="lpx pg intro"><canvas id="fxorb" width="720" height="720" aria-hidden="true"></canvas><h2>Welcome to ApplyMate AI<em>your job application partner.</em></h2><p>Scroll down to explore</p><span class="down" aria-hidden="true">↓</span></section>`;
+  const topics = page("What ApplyMate AI", "does.", [["Tailored resumes", "Builds a resume around the job description you paste."], ["Estimated ATS score", "Shows how well your resume matches the job."], ["Preparation", "Points out missing skills and gives practice questions."]])
+    + page("Who should", "use it.", [["Students", "Applying for internships and first jobs."], ["Fresh graduates", "Turning projects and coursework into a clear resume."], ["Job seekers", "Sending applications for different roles."]])
+    + page("Its major", "features.", [["Resume builder", "A resume for each job, ready as a PDF."], ["Resume import", "Fill your profile from an older resume."], ["Edit resume", "Change your own resume by hand or with AI."], ["ATS checker", "Compare a resume with a job."], ["History", "Return to jobs you checked."], ["Learning help", "See the skills you still need."]])
+    + page("How it helps", "job seekers.", [["Saves typing", "Enter your details once and reuse them."], ["Shows the gaps", "Know what the job asks that your resume lacks."], ["Gets you ready", "Practise before the interview call."]])
+    + page("Why choose", "ApplyMate AI.", [["One place", "Resume, score, learning and interview practice together."], ["Made for each job", "Not one general resume for every application."], ["Honest", "The score is an estimate, and you check every detail before sending."]]);
 
   const orb = c => {
-    const g = c.getContext("2d"), N = 900;
+    const g = c.getContext("2d"), N = 1400;
     const pts = Array.from({ length: N }, (_, i) => { const y = 1 - 2 * (i + .5) / N, r = Math.sqrt(1 - y * y), a = i * 2.39996; return [Math.cos(a) * r, y, Math.sin(a) * r]; });
-    let shown = false;
-    new IntersectionObserver(e => shown = e[0].isIntersecting).observe(c);
+    let shown = true;
+    if (window.IntersectionObserver) new IntersectionObserver(e => shown = e[0].isIntersecting).observe(c);
     const draw = t => {
       if (!c.isConnected) return;
-      if (shown || still) {
-        g.clearRect(0, 0, 720, 720); g.fillStyle = "#F97316";
-        const a = still ? 0 : t / 4000;
+      if (shown) {
+        g.clearRect(0, 0, 720, 720);
+        const a = still ? 0 : t / 2500;
         for (const [x, y, z] of pts) {
-          const X = x * Math.cos(a) - z * Math.sin(a), Z = x * Math.sin(a) + z * Math.cos(a), w = 280 * (1 + .1 * Math.sin(5 * y + t / 700));
-          g.globalAlpha = .25 + .35 * (Z + 1); g.fillRect(360 + X * w, 360 + y * w, 3, 3);
+          const X = x * Math.cos(a) - z * Math.sin(a), Z = x * Math.sin(a) + z * Math.cos(a), w = 290 * (1 + .12 * Math.sin(5 * y + t / 500)), d = (Z + 1) / 2;
+          g.globalAlpha = .35 + .65 * d; g.fillStyle = d > .75 ? "#FDBA74" : "#F97316";
+          g.fillRect(360 + X * w, 360 + y * w, 3 + 3 * d, 3 + 3 * d);
         }
       }
       if (!still) requestAnimationFrame(draw);
@@ -99,18 +101,19 @@
   };
 
   const add = () => {
-    const foot = document.querySelector("#root .lp > footer");
-    if (!foot || foot.parentNode.querySelector(".lpx")) return;
-    foot.insertAdjacentHTML("beforebegin", html);
+    const lp = document.querySelector("#root .lp"), head = lp && lp.querySelector(":scope > header"), foot = lp && lp.querySelector(":scope > footer");
+    document.documentElement.classList.toggle("story", !!head);
+    if (!head || !foot || lp.querySelector(".lpx")) return;
+    head.insertAdjacentHTML("beforebegin", intro + topics);
+    head.classList.add("pg", "last");
+    foot.before(head);
     orb(document.getElementById("fxorb"));
     if (still || !window.IntersectionObserver) return;
     const io = new IntersectionObserver(list => list.forEach(x => {
       if (!x.isIntersecting) return;
-      io.unobserve(x.target); x.target.style.opacity = "";
-      x.target.animate([{ opacity: 0, translate: "0 40px", filter: "blur(8px)" }, { opacity: 1, translate: "0 0", filter: "blur(0)" }], { duration: 800, easing: "ease-out" });
-      x.target.querySelector("i")?.animate([{ scale: "0 1" }, { scale: "1 1" }], { duration: 1200, easing: "ease-out" });
-    }), { threshold: .15 });
-    foot.parentNode.querySelectorAll(".lpx h2,.lpx>p,.lpx .box,.lpx details").forEach(el => { el.style.opacity = "0"; io.observe(el); });
+      x.target.querySelectorAll("h2,.box").forEach((el, i) => el.animate([{ opacity: 0, translate: "0 50px", filter: "blur(8px)" }, { opacity: 1, translate: "0 0", filter: "blur(0)" }], { duration: 700, delay: i * 90, easing: "ease-out", fill: "backwards" }));
+    }), { threshold: .4 });
+    lp.querySelectorAll(".lpx").forEach(el => io.observe(el));
   };
   new MutationObserver(add).observe(document.getElementById("root"), { childList: true }); add();
 })();
