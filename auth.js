@@ -93,7 +93,25 @@ async function enter(e) {
     }
     catch (x) { }
     view = "home";
+    const fresh = justSignedUp && !db.registered;
+    justSignedUp = false;
+    if (fresh) {
+        db.registered = true;
+        save();
+    }
     db.registered ? app() : register();
+    if (fresh)
+        welcomeNew();
+}
+let justSignedUp = false;
+function welcomeNew() {
+    const main = $("main");
+    if (!main)
+        return;
+    main.querySelectorAll("h1,h2").forEach(h => { h.textContent = h.textContent.replace("Hi ,", "Hi there,"); });
+    main.insertAdjacentHTML("afterbegin", `<div class="card" id="newbie"><h3>Set up your profile</h3><p><button id="own">Start writing my profile</button> <button id="use" class="chip">Use my old resume</button></p><div id="nimp"></div></div>`);
+    $("own").onclick = () => pages.profile(true);
+    $("use").onclick = () => resumePicker($("nimp"), data => { Object.assign(db, data); save(); view = "profile"; app(); });
 }
 const EYE = off => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${off ? '<path d="M4 4l16 16"/>' : ""}</svg>`;
 function login(mode) {
@@ -109,7 +127,7 @@ function login(mode) {
     $("ts").onclick = () => login("up");
     $("eye").onclick = () => { const show = $("pw").type === "password"; $("pw").type = show ? "text" : "password"; $("eye").innerHTML = EYE(show); $("eye").setAttribute("aria-label", show ? "Hide password" : "Show password"); };
     root.insertAdjacentHTML("afterbegin", `<div class="art" aria-hidden="true"><h1>Make every resume fit the job.</h1><div class="mock"><b>Example score <em>92</em></b><i></i><i></i><i></i><span>React</span><span>SQL</span><span>Python</span><span>Git</span></div><div class="flow"><div>1 · Paste the job</div><div>2 · Get your resume</div><div>3 · Prepare for the interview</div></div><i class="orb"></i><i class="orb o2"></i></div>`);
-    $("m").insertAdjacentHTML("beforebegin", `<p class="or">or continue with</p><div class="soc">${[["google.com", "Google"], ["oidc.linkedin", "LinkedIn"], ["github.com", "GitHub"]].map(([p, n]) => `<button type="button" class="chip" data-p="${p}">${n}</button>`).join("")}</div><small>By continuing you confirm you are 18 or older and agree to the Terms and Privacy Policy.</small>`);
+    $("m").insertAdjacentHTML("beforebegin", `<p class="or">or continue with</p><div class="soc">${[["google.com", "Google"], ["github.com", "GitHub"]].map(([p, n]) => `<button type="button" class="chip" data-p="${p}">${n}</button>`).join("")}</div><small>By continuing you confirm you are 18 or older and agree to the Terms and Privacy Policy.</small>`);
     root.querySelectorAll("[data-p]").forEach(b => b.onclick = async () => {
         if (!auth) {
             say("Sign-in is not available right now.");
@@ -147,24 +165,15 @@ function login(mode) {
         say("Please wait...");
         try {
             if (up) {
+                justSignedUp = true;
                 const { user } = await auth.createUserWithEmailAndPassword(e, w);
-                await user.sendEmailVerification();
-                await auth.signOut();
-                login("in");
-                $("e").value = e;
-                $("m").textContent = "Account created. Open the verification link sent to " + e + " (check spam), then log in.";
+                user.sendEmailVerification().catch(x => console.warn(x));
+                await enter(e);
             }
             else {
                 const { user } = await auth.signInWithEmailAndPassword(e, w);
-                if (!user.emailVerified) {
-                    await user.sendEmailVerification();
-                    await auth.signOut();
-                    say("Verify your email first. We sent a new link; check spam too.");
-                }
-                else {
-                    await linkPending(user);
-                    await enter(e);
-                }
+                await linkPending(user);
+                await enter(e);
             }
         }
         catch (x) {

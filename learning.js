@@ -138,7 +138,7 @@
     const g = c.getContext("2d"), N = 1500;
     const pts = Array.from({ length: N }, (_, i) => { const y = 1 - 2 * (i + .5) / N, r = Math.sqrt(1 - y * y), a = i * 2.39996; return [Math.cos(a) * r, y, Math.sin(a) * r]; });
     const goal = (W, H) => at === 0 ? [W / 2, H / 2, Math.max(W, H) * .52, Math.max(W, H) * .52]
-      : at === pages.length - 1 ? [W / 2, -H * .04, W * .58, H * .24]
+      : at === pages.length - 1 ? [W / 2, -H * .05, W * .58, H * .15]
       : [0, H / 2, Math.min(W * .2, H * .42), Math.min(W * .2, H * .42)];
     let cur = null;
     const draw = t => {

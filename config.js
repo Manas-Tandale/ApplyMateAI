@@ -2,7 +2,7 @@
 // Paste your Firebase web config here. While apiKey is empty the page runs in demo mode.
 const firebaseConfig = { apiKey: "AIzaSyAsXOCjlYpyWUNz3-bDfeZM7v8Npu7GWFE", authDomain: "applymateai-de1c0.firebaseapp.com", projectId: "applymateai-de1c0", appId: "1:749971957413:web:1983c539de023450d24f4c" };
 const auth = firebaseConfig.apiKey && window.firebase ? (firebase.initializeApp(firebaseConfig), firebase.auth()) : null;
-const isIn = u => !!u && (u.emailVerified || u.providerData.some(p => p.providerId !== "password"));
+const isIn = u => !!u;
 const prov = id => { const a = firebase.auth, p = id === "google.com" ? new a.GoogleAuthProvider() : id === "github.com" ? new a.GithubAuthProvider() : new a.OAuthProvider(id); if (id === "oidc.linkedin") {
     p.addScope("profile");
     p.addScope("email");

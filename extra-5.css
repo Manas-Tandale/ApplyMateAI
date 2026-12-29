@@ -167,3 +167,18 @@ html.story #lf{position:fixed;left:0;right:0;bottom:0;margin:0;padding:6px 0;bac
 .lp .tl b{display:block;position:static;color:#FDBA74}
 .lp .fan .win{max-width:360px;margin-top:14px;padding-bottom:8px}
 .lp .fan .win .tiles{display:none}
+
+/* Centred last page */
+.lp header.pg.last{justify-content:center!important;padding:5vh 20px!important}
+.lp header.pg.last h1{font-size:min(6vw,10.5vh,5.6rem);min-height:0}
+/* Login and sign up */
+#root .tabs{display:flex;gap:4px;padding:5px;border-radius:40px;background:#18181B;border:1px solid #3F3F46}
+#root .tabs button{flex:1;border-radius:40px;border:0!important;background:transparent!important;color:#A1A1AA!important}
+#root .tabs button[aria-pressed=true]{background:#EA580C!important;color:#fff!important;box-shadow:0 0 0 3px #EA580C55}
+#root:has(>.art) > .art.art{background:linear-gradient(130deg,#18181B,#3b1d0e,#18181B,#2a1a05)!important;background-size:300% 300%!important;animation:drift 9s ease infinite!important;border-radius:20px}
+#root:has(>.art) .art::before{content:"";position:absolute;width:420px;height:420px;left:50%;top:40%;margin:-210px;border-radius:50%;border:2px dashed #FB923C66;animation:fxturn 20s linear infinite;pointer-events:none}
+#root:has(>.art) .art::after{content:"";position:absolute;width:560px;height:560px;left:50%;top:40%;margin:-280px;border-radius:42% 58% 55% 45%;background:radial-gradient(#F9731633,transparent 65%);animation:fxturn 8s linear infinite;pointer-events:none}
+#root .art .orb{background:radial-gradient(circle at 30% 30%,#FDBA74,#EA580C)!important;animation:fxbob 4s ease-in-out infinite}
+#root .art .o2{animation-delay:-2s}
+#root:has(>.art) > .card{box-shadow:0 0 40px #EA580C33;border:1px solid #EA580C66}
+@keyframes fxturn{to{rotate:360deg}}
