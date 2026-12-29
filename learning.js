@@ -85,7 +85,7 @@
   const list = items => items.map(([t, d], i) => `<div class="box" style="--i:${i}"><b>${t}</b><p>${d}</p></div>`).join("");
   const split = (look, fx, h, em, items, shot) => `<section class="lpx pg split2 ${look}" data-fx="${fx}"><div class="txt">${title(h, em)}${list(items)}</div>${shot}</section>`;
   const html = `<section class="lpx pg hero0" data-fx="pop">${title("Welcome to ApplyMate AI", "your job application partner.")}<p class="go"><button id="go">Get started</button><button id="more" class="ghost">Scroll to explore</button></p></section>`
-    + `<section class="lpx pg hero1" data-fx="pop"><h2>Resume, score and preparation<em>in one place.</em></h2></section>`
+    + `<section class="lpx pg hero1" data-fx="pop"><h2>All in <em>one place.</em></h2></section>`
     + split("", "right", "What ApplyMate AI", "does.", [["Tailored resumes", "Built around the job description you paste."], ["Estimated ATS score", "Shows how well your resume matches."], ["Preparation", "Missing skills and practice questions."]], shots.resume)
     + sec("fan", "up", "Who should", "use it.", `<div class="cards">${list([["Students", "Applying for internships and first jobs."], ["Fresh graduates", "Turning projects into a clear resume."], ["Job seekers", "Applying for different roles."]])}</div>${shots.home}`)
     + sec("orbit", "spin", "Its major", "features.", `<div class="pills">${["Resume builder", "Resume import", "Edit with AI", "ATS checker", "Interview practice", "History"].map((t, i) => `<span style="--i:${i}">${t}</span>`).join("")}</div>`)
@@ -171,4 +171,27 @@
     if (head && foot) { scrollTo(0, 0); stop = start(lp, head, foot); }
   };
   new MutationObserver(add).observe(document.getElementById("root"), { childList: true }); add();
+})();
+
+// Login and sign-up: shrink to fit the screen so there is no scrolling
+(() => {
+  const root = document.getElementById("root");
+  let busy = false;
+  const fit = () => {
+    busy = false;
+    const card = root.querySelector(":scope > .card"), art = root.querySelector(":scope > .art"), foot = document.getElementById("lf");
+    const onLogin = !!(card && art);
+    document.documentElement.classList.toggle("auth-fit", onLogin);
+    root.style.zoom = "";
+    if (foot) foot.style.zoom = "";
+    if (!onLogin) return;
+    const need = Math.max(card.scrollHeight, innerWidth > 760 ? art.scrollHeight : 0) + (foot ? foot.offsetHeight : 0) + 16;
+    const z = Math.min(1, innerHeight / need);
+    root.style.zoom = z;
+    if (foot) foot.style.zoom = z;
+  };
+  const later = () => { if (!busy) { busy = true; requestAnimationFrame(fit); } };
+  new MutationObserver(later).observe(root, { childList: true, subtree: true, characterData: true });
+  addEventListener("resize", later);
+  later();
 })();

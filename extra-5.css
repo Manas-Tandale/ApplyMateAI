@@ -212,3 +212,53 @@ body:has(#root>.art),#root:has(>.art),#root:has(>.art) > .art.art,#root:has(>.ar
 #root .or{margin:24px 0 16px;text-align:center}
 #root .soc{display:grid;grid-template-columns:1fr 1fr;gap:18px;width:100%;margin:0 0 22px}
 #root .soc button{width:100%;margin:0;padding:13px}
+
+/* Shorter line on the second screen */
+.lp .hero1 h2{font-size:min(3.4vw,4.2vh,1.7rem)!important}
+.lp .hero1 h2 em{display:inline}
+/* Policy links only on login and sign up */
+#lf{display:none!important}
+body:has(#root>.art) #lf{display:flex!important;justify-content:center;gap:32px;margin:0;padding:4px 0}
+/* Login and sign up fit one screen */
+html.auth-fit,html.auth-fit body{overflow:hidden;height:100%}
+html.auth-fit #root{min-height:0!important}
+html.auth-fit #root > .art{min-height:0!important;padding-top:8px!important;padding-bottom:8px!important}
+html.auth-fit #root > .card{margin-top:0!important;margin-bottom:0!important;padding-top:10px!important;padding-bottom:8px!important;min-height:0!important}
+html.auth-fit #root .card h2{margin:10px 0 4px}
+html.auth-fit #root .card label{margin-top:6px}
+html.auth-fit #root .card input:not([type=checkbox]){padding-top:9px;padding-bottom:9px}
+html.auth-fit #root label:has(#ag){margin:10px 0}
+html.auth-fit #root #go{margin:12px 0 8px;padding:10px}
+html.auth-fit #root .or{margin:8px 0}
+html.auth-fit #root .soc{margin-bottom:8px}
+html.auth-fit #root .soc button{padding:9px}
+html.auth-fit #root #m{margin:4px 0}
+@media (max-width:760px){html.auth-fit #root > .art{display:none!important}}
+
+/* Shorter home line; legal links only on login and sign up */
+.lp .hero1 h2{font-size:min(3.2vw,4.2vh,1.7rem)}
+@media (max-width:760px){.lp .hero1 h2{font-size:1.3rem}}
+body:not(:has(#root>.art)) #lf{display:none!important}
+/* Login and sign up fit on one screen */
+html:has(#root>.art),body:has(#root>.art){height:100dvh;overflow:hidden}
+#root:has(>.art){height:calc(100dvh - 36px)!important;min-height:0!important;margin-block:0!important;padding-block:0!important;box-sizing:border-box;overflow:auto;align-items:center}
+#root:has(>.art) > .art.art{min-height:0!important;max-height:100%;padding-block:0!important}
+#root:has(>.art) > .card{margin:0 auto!important;padding:0 16px!important;max-width:400px;width:100%;min-height:0!important;font-size:14px;line-height:1.35}
+#root:has(>.art) > .card .logo{height:30px;width:auto;margin:0 auto}
+#root:has(>.art) .tabs{margin:8px 0;padding:3px}
+#root:has(>.art) .tabs button{padding:6px;margin:0}
+#root:has(>.art) > .card h2{font-size:1.2rem;margin:6px 0}
+#root:has(>.art) > .card label{margin:6px 0 3px}
+#root:has(>.art) > .card input:not([type=checkbox]){height:38px;min-height:0;padding:6px 12px;margin:3px 0 0;box-sizing:border-box}
+#root:has(>.art) .pw{margin:0}
+#root:has(>.art) label:has(#ag){margin:10px 0 0;font-size:12.5px}
+#root:has(>.art) #go{margin:12px 0 6px;padding:9px;min-height:0}
+#root:has(>.art) #fp{margin:0 auto;padding:2px}
+#root:has(>.art) .or{margin:8px 0}
+#root:has(>.art) .soc{margin:0 0 8px;gap:14px}
+#root:has(>.art) .soc button{padding:8px;min-height:0;border:1px solid #3F3F46!important}
+#root:has(>.art) .soc button:hover,#root:has(>.art) .soc button:focus-visible,#root:has(>.art) .soc button:active{background:#EA580C!important;border-color:#EA580C!important;color:#fff!important;box-shadow:0 0 0 3px #EA580C55}
+#root:has(>.art) > .card small{display:block;font-size:11.5px}
+#root:has(>.art) #m{margin:6px 0 0}
+body:has(#root>.art) #lf{margin:0;padding:6px 0;height:36px;box-sizing:border-box;font-size:13px}
+@media (max-height:640px){#root .art .flow{display:none}}
