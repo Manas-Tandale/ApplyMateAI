@@ -85,6 +85,7 @@
   const list = items => items.map(([t, d], i) => `<div class="box" style="--i:${i}"><b>${t}</b><p>${d}</p></div>`).join("");
   const split = (look, fx, h, em, items, shot) => `<section class="lpx pg split2 ${look}" data-fx="${fx}"><div class="txt">${title(h, em)}${list(items)}</div>${shot}</section>`;
   const html = `<section class="lpx pg hero0" data-fx="pop">${title("Welcome to ApplyMate AI", "your job application partner.")}<p class="go"><button id="go">Get started</button><button id="more" class="ghost">Scroll to explore</button></p></section>`
+    + `<section class="lpx pg hero1" data-fx="pop"><h2>Resume, score and preparation<em>in one place.</em></h2></section>`
     + split("", "right", "What ApplyMate AI", "does.", [["Tailored resumes", "Built around the job description you paste."], ["Estimated ATS score", "Shows how well your resume matches."], ["Preparation", "Missing skills and practice questions."]], shots.resume)
     + sec("fan", "up", "Who should", "use it.", `<div class="cards">${list([["Students", "Applying for internships and first jobs."], ["Fresh graduates", "Turning projects into a clear resume."], ["Job seekers", "Applying for different roles."]])}</div>${shots.home}`)
     + sec("orbit", "spin", "Its major", "features.", `<div class="pills">${["Resume builder", "Resume import", "Edit with AI", "ATS checker", "Interview practice", "History"].map((t, i) => `<span style="--i:${i}">${t}</span>`).join("")}</div>`)
@@ -138,6 +139,7 @@
     const g = c.getContext("2d"), N = 1500;
     const pts = Array.from({ length: N }, (_, i) => { const y = 1 - 2 * (i + .5) / N, r = Math.sqrt(1 - y * y), a = i * 2.39996; return [Math.cos(a) * r, y, Math.sin(a) * r]; });
     const goal = (W, H) => at === 0 ? [W / 2, H / 2, Math.max(W, H) * .52, Math.max(W, H) * .52]
+      : at === 1 ? [W / 2, H * .4, Math.min(W * .3, H * .25), Math.min(W * .3, H * .25)]
       : at === pages.length - 1 ? [W / 2, -H * .05, W * .58, H * .15]
       : [0, H / 2, Math.min(W * .2, H * .42), Math.min(W * .2, H * .42)];
     let cur = null;

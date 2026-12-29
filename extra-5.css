@@ -182,3 +182,33 @@ html.story #lf{position:fixed;left:0;right:0;bottom:0;margin:0;padding:6px 0;bac
 #root .art .o2{animation-delay:-2s}
 #root:has(>.art) > .card{box-shadow:0 0 40px #EA580C33;border:1px solid #EA580C66}
 @keyframes fxturn{to{rotate:360deg}}
+
+/* Second home screen: whole sphere visible */
+.lp section.lpx.pg.hero1:not(.split2):not(.hero0){justify-content:flex-end!important;padding:0 20px 56px!important}
+.lp .hero1 h2{font-size:min(5vw,6vh,2.6rem);text-align:center;margin:0}
+/* Login: one black background, calm visuals */
+body:has(#root>.art),#root:has(>.art),#root:has(>.art) > .art.art,#root:has(>.art) > .card,body:has(#root>.art) #lf{background:#18181B!important;animation:none!important;border:0!important;box-shadow:none!important}
+#root:has(>.art) .art::before,#root:has(>.art) .art::after,#root .art .orb{display:none!important}
+#root .art .mock{position:relative;overflow:hidden;border:1px solid #3F3F46!important;animation:fxbob 6s ease-in-out infinite!important}
+#root .art .mock::after{content:"";position:absolute;left:0;right:0;height:2px;background:#FB923C;box-shadow:0 0 18px 4px #FB923C88;animation:fxscan 2.8s ease-in-out infinite alternate}
+#root .art .mock i{transform-origin:left;animation:fxgrow 4s ease-out infinite}
+#root .art .mock i:nth-of-type(2){animation-delay:.3s}
+#root .art .mock i:nth-of-type(3){animation-delay:.6s}
+#root .art .mock span{animation:fxlight 4s infinite}
+#root .art .mock span:nth-of-type(2){animation-delay:.5s}
+#root .art .mock span:nth-of-type(3){animation-delay:1s}
+#root .art .mock span:nth-of-type(4){animation-delay:1.5s}
+#root .art .flow div{animation:fxturnon 6s infinite!important}
+#root .art .flow div:nth-child(2){animation-delay:2s!important}
+#root .art .flow div:nth-child(3){animation-delay:4s!important}
+@keyframes fxgrow{0%{scale:0 1}40%,100%{scale:1 1}}
+@keyframes fxlight{15%,40%{background:#EA580C;border-color:#EA580C}}
+@keyframes fxturnon{5%,30%{border-color:#FB923C;background:#EA580C33;translate:12px 0}}
+/* Sign-up spacing */
+#root label:has(#ag){display:flex;align-items:flex-start;gap:12px;margin:22px 0;line-height:1.5;text-align:left}
+#root #ag{flex:none;width:18px;height:18px;margin:4px 0 0}
+#root #go{display:block;width:100%;margin:22px 0 14px;padding:14px}
+#root #fp{display:block;margin:0 auto 6px}
+#root .or{margin:24px 0 16px;text-align:center}
+#root .soc{display:grid;grid-template-columns:1fr 1fr;gap:18px;width:100%;margin:0 0 22px}
+#root .soc button{width:100%;margin:0;padding:13px}
