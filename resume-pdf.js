@@ -42,7 +42,7 @@ const title = l => l.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
 const isDate = t => /(19|20)\d\d|present/i.test(t) && !URLRE.test(t);
 function parts(l) { const p = l.split("|").map(x => x.trim()).filter(Boolean), date = p.length > 1 && isDate(p[p.length - 1]) ? p.pop() : ""; return { p, date }; }
 function makeDoc(text, tone) {
-    const rows = tidy(String(own(text)).replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/₹/g, "Rs ").replace(/[^\x20-\x7e\xa0-\xff\n–—•]/g, "")).split("\n");
+    const rows = reorder(tidy(String(own(text)).replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/₹/g, "Rs ").replace(/[^\x20-\x7e\xa0-\xff\n–—•]/g, "")).split("\n"));
     const draw = (k, g = 0) => {
         const doc = new jspdf.jsPDF({ unit: "pt", format: "a4" }), L = 40, R = 555;
         let y = 46, sec = "";
@@ -74,7 +74,7 @@ function makeDoc(text, tone) {
                 down(13.8);
             });
         };
-        const font = (st, sz) => { doc.setFont("times", st); doc.setFontSize(sz * k); doc.setTextColor(0); };
+        const font = (st, sz) => { doc.setFont(TPL().font, st); doc.setFontSize(sz * k); doc.setTextColor(0); };
         const down = h => { y += h * k; if (y > 810) {
             doc.addPage();
             y = 46;
@@ -84,7 +84,7 @@ function makeDoc(text, tone) {
             font("normal", sz);
             const seg = l.split("|").map(x => x.trim()), gap = "   |   ";
             let x = 297.5 - doc.getTextWidth(seg.map(s => s.replace(/^https?:\/\//, "")).join(gap)) / 2;
-            x = Math.max(L, x);
+            x = TPL().align === "left" ? L : Math.max(L, x);
             seg.forEach((s, i) => { const t = s.replace(/^https?:\/\//, ""), w = doc.getTextWidth(t); if (x + w > R) {
                 down(12);
                 x = L;
@@ -106,7 +106,7 @@ function makeDoc(text, tone) {
                 return;
             if (i === 0) {
                 font("bold", 20);
-                doc.text(l.toUpperCase().split(" ").join("  "), 297.5, y, { align: "center" });
+                doc.text(l.toUpperCase().split(" ").join("  "), TPL().align === "left" ? L : 297.5, y, { align: TPL().align });
                 down(18);
             }
             else if (i < 3) {
@@ -118,10 +118,13 @@ function makeDoc(text, tone) {
                 y += g;
                 down(10);
                 font("bold", 12);
-                doc.text(title(l), L, y);
+                const t = TPL(), head = (t.names || {})[l] || title(l);
+                doc.setTextColor(t.color || "#000000");
+                doc.text(t.upper ? head.toUpperCase() : head, L, y);
                 down(3);
-                doc.setDrawColor(90);
-                doc.line(L, y, R, y);
+                doc.setDrawColor(t.line || "#5a5a5a");
+                if (t.line !== "")
+                    doc.line(L, y, R, y);
                 down(16);
             }
             else if (l.startsWith("- ")) {
