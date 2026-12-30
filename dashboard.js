@@ -4,7 +4,7 @@ function app() {
     signed = true;
     regGo = null;
     nav(view);
-    root.innerHTML = `<div class="app"><aside><strong>${LOGO}</strong>${[["home", "Home"], ["profile", "Profile"], ["history", "History (" + db.history.length + ")"], ["new", "ATS checker"], ["edit", "Edit resume"], ["news", "Notifications" + (unread().length ? " (" + unread().length + ")" : "")], ["out", "Sign out"]].map(([k, l]) => `<button data-v="${k}" ${k === view ? 'aria-current="page"' : ""}>${l}</button>`).join("")}</aside><main id="main"></main></div>`;
+    root.innerHTML = `<div class="app"><aside><strong>${LOGO}</strong><nav>${[["home", "Home"], ["profile", "Profile"], ["history", "History (" + db.history.length + ")"], ["new", "ATS checker"], ["edit", "Edit resume"], ["news", "Notifications" + (unread().length ? " (" + unread().length + ")" : "")], ["out", "Sign out"]].map(([k, l]) => `<button data-v="${k}" ${k === view ? 'aria-current="page"' : ""}>${l}</button>`).join("")}</nav></aside><main id="main"></main></div>`;
     root.querySelectorAll("[data-v]").forEach(b => b.onclick = async () => { if (b.dataset.v === "out") {
         draft = null;
         await Promise.race([save(), new Promise(r => setTimeout(r, 3000))]);
@@ -94,7 +94,7 @@ ${news ? `<div class="card"><strong>New update: ${esc(news.title)}</strong><p>${
 <div class="kpis">${[[db.history.length, "Jobs checked", "history"], [best, "Best score", "history"], [miss.length, "Profile details to add", "profile"]].map(([n, l, v]) => `<button class="kpi" data-go="${v}"><strong>${n}</strong>${l}</button>`).join("")}</div>
 ${miss.length ? `<div class="card"><h3>Complete your profile</h3><progress max="100" value="${pc}"></progress><p>${miss.map(m => `<span class="tag">${esc(m)}</span>`).join("")}</p><button id="cp" class="chip">Add now</button></div>` : ""}
 <div class="card" id="nf"></div>
-<h2>Explore</h2><div class="tiles">${[["new", "Score your resume", "Upload a resume and check it against a job."], ["history", "Your history", "Return to any application."], ["profile", "Your profile", "Keep your details up to date."], ["news", "What’s new", "See the latest updates."], ["edit", "Edit your resume", "Change it with AI and preview it."], ["history", "Practise interviews", "Open a past job to see its questions."]].map(([v, h, t]) => `<button class="card tile go" data-go="${v}"><h3>${h}</h3><p>${t}</p></button>`).join("")}</div><div class="card tips"><h3>Before you apply</h3><ul><li>Match your skills to the job description.</li><li>Add numbers to your project results where you can.</li><li>Check your email, phone number and links.</li><li>Practise two interview questions aloud.</li></ul></div>`;
+<h2>Explore</h2><div class="tiles">${[["new", "Score your resume", "Check it against a job description."], ["edit", "Edit your resume", "Change it with AI and preview it."], ["history", "Interview practice", "Open a past job and prepare its questions."], ["profile", "Your profile", "Keep your details up to date."]].map(([v, h, t]) => `<button class="card tile go" data-go="${v}"><h3>${h}</h3><p>${t}</p></button>`).join("")}</div>`;
         $("main").querySelectorAll("[data-go]").forEach(b => b.onclick = () => { view = b.dataset.go; app(); });
         $("go1").onclick = () => { $("nf").scrollIntoView({ behavior: "smooth" }); $("mj").focus({ preventScroll: true }); };
         make($("nf"));

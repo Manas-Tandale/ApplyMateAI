@@ -286,12 +286,21 @@ html:has(#root>.art),body:has(#root>.art){height:auto;overflow:auto}
 body:has(#root>.art) #lf{height:auto;padding:18px 0 22px}
 html body #root:has(>.art){min-height:100vh!important;min-height:100dvh!important;align-content:center}
 
-/* Dashboard polish */
-.app>aside{margin:12px clamp(10px,3vw,48px)!important;top:10px!important;border-radius:22px!important;border:1px solid #ffffff1f!important;background:#27272a80!important;backdrop-filter:blur(16px)}
-.path li,.kpis .kpi,.pgrid>.card{background:#27272a!important;border:1px solid #fb923c55!important;border-radius:16px!important;box-shadow:0 8px 24px #0004}
-.path li{padding:16px}.kpis .kpi{padding:18px;text-align:left}
-.hh{background:linear-gradient(135deg,#2c2c31,#222225)!important;border:1px solid #ffffff1a!important;border-radius:22px!important}
 .pgrid>.card{border-top:3px solid #fb923c!important}.pgrid h3,.pgrid h2{color:#fdba74}
 .cv canvas{display:block;width:100%;max-width:760px;margin:12px auto;background:#fff;border-radius:6px}
 #ec p{margin:4px 0;padding:4px 10px;border-radius:6px}#ec .cut{background:#7f1d1d55}#ec .add{background:#14532d77}
-.tips{margin-top:16px;border-left:4px solid #fb923c!important}
+
+/* Dashboard layout */
+.pgrid>.card{background:#27272a!important;border:1px solid #fb923c55!important;border-top:3px solid #fb923c!important;border-radius:16px!important}
+#root .app>aside{display:contents}
+#root .app>aside>strong{position:absolute;top:24px;left:clamp(16px,3vw,48px);width:auto;margin:0}
+#root .app>aside>nav{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:5;display:flex;flex-wrap:wrap;justify-content:center;gap:2px;width:fit-content;max-width:calc(100% - 20px);margin:14px auto 0;padding:6px 10px;border:1px solid #ffffff24;border-radius:999px;background:#ffffff0a;backdrop-filter:blur(16px)}
+@media (max-width:1200px){#root .app>aside>strong{position:static;display:block;width:fit-content;margin:14px auto 0}#root .app>aside>nav{border-radius:22px}}
+#root .hh{background:none!important;border:0!important;border-bottom:1px solid #ffffff1a!important;border-radius:0!important;padding:40px 0!important;box-shadow:none}
+#root .hh::after{display:none}
+#root .path{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;margin:28px 0}
+#root .path li{background:none!important;border:0!important;box-shadow:none;padding:0;font-weight:500}
+#root .kpis .kpi{background:none;border:0;border-radius:0;text-align:center;padding:18px}
+#root .hh+* ~ .kpis{gap:0;border-block:1px solid #ffffff1a;margin-bottom:28px}
+#root .kpis .kpi+.kpi{border-left:1px solid #ffffff1a}
+#root .tiles{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
