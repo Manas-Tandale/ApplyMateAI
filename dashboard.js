@@ -296,6 +296,8 @@ function detail(h) {
     $("main").querySelector(".card").insertAdjacentHTML("afterend", `<div class="card"><h3>Your resume</h3><div id="hv" class="cv">${h.text ? "" : "<p>The resume was not saved for this older check.</p>"}</div></div>`);
     if (h.text) {
         renderCV($("hv"), h.text);
+        $("hv").insertAdjacentHTML("afterend", '<p><button id="he">Edit this resume</button></p>');
+        $("he").onclick = () => { window.editText = h.text; view = "edit"; app(); scrollTo(0, 0); };
         const b = document.createElement("button");
         b.textContent = "Download this resume (PDF)";
         b.onclick = () => pdf(h.text, db.name + " " + h.job);
