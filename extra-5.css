@@ -329,3 +329,4 @@ html body #root:has(>.art){min-height:100vh!important;min-height:100dvh!importan
 #root .kpis .kpi strong{background:linear-gradient(180deg,#ffedd5,#fb923c);-webkit-background-clip:text;background-clip:text;color:transparent}
 #root .kpis .kpi:hover{background:#f9731612}
 @keyframes fxrise{from{opacity:0;transform:translateY(14px)}}
+.note{position:relative;padding-right:64px!important}.note .x{position:absolute;top:12px;right:12px}

@@ -83,7 +83,20 @@ const pages = {
                 msg.textContent = "Add your resume first.";
         };
     },
-    news() { const seen = db.seen || 0; $("main").innerHTML = `<h2>Notifications</h2>` + UPDATES.map(u => `<div class="card"><h3>${esc(u.title)}${u.id > seen ? ' <span class="tag">New</span>' : ""}</h3><p>${esc(u.text)}</p><small>${esc(u.date)}</small></div>`).join(""); db.seen = Math.max(0, ...UPDATES.map(u => u.id)); save(); root.querySelector("[data-v=news]").textContent = "Notifications"; },
+    news() {
+        const seen = db.seen || 0, list = UPDATES.filter(u => !(db.gone || []).includes(u.id));
+        $("main").innerHTML = `<h2>Notifications</h2>` + (list.map(u => `<div class="card note"><button class="chip x" data-x="${u.id}" aria-label="Remove notification">✕</button><h3>${esc(u.title)}${u.id > seen ? ' <span class="tag">New</span>' : ""}</h3><p>${esc(u.text)}</p><small>${esc(u.date)}</small></div>`).join("") || "<p>No notifications.</p>");
+        db.seen = Math.max(0, ...UPDATES.map(u => u.id));
+        save();
+        root.querySelector("[data-v=news]").textContent = "Notifications";
+        $("main").querySelectorAll(".note .x").forEach(b => b.onclick = () => {
+            (db.gone = db.gone || []).push(+b.dataset.x);
+            save();
+            b.closest(".note").remove();
+            if (!$("main").querySelector(".note"))
+                $("main").insertAdjacentHTML("beforeend", "<p>No notifications.</p>");
+        });
+    },
     home() {
         old();
         const best = Math.max(0, ...db.history.map(h => h.score)), miss = missingFields(), pc = Math.round(100 * (F.length - miss.length) / F.length), news = unread()[0];
