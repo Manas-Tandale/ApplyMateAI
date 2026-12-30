@@ -87,6 +87,7 @@ async function enter(e) {
     if (!db.name && auth)
         db.name = auth.currentUser.displayName || "";
     db.email = e;
+    delete db.editText;
     save();
     try {
         localStorage.removeItem("am_fresh");
@@ -212,7 +213,7 @@ function login(mode) {
 function register() {
     let step = 0;
     const d = { name: db.name || "", degree: "", branch: "", college: "", year: "", skills: "", quals: db.quals || "", linkedin: "", github: "", city: db.city || "", state: db.state || "", cgpa: db.cgpa || "", portfolio: db.portfolio || "", achievements: db.achievements || "", leadership: db.leadership || "", edustart: db.edustart || "", coursework: db.coursework || "", exp: db.exp || "", projects: db.projects || "", phone: db.phone || "" };
-    const steps = [["", "What’s your name?", [["name", "Full name"], ["state", "State"], ["city", "City you live in"]]], ["", "Where did you study?", [["degree", "Degree"], ["branch", "Branch"], ["college", "College"], ["edustart", "Course start year"], ["year", "Course end year"], ["cgpa", "CGPA (optional)"]]], ["", "What are your skills?", [["skills", "Tap below or type, separated by commas"]]], ["", "Experience and projects", [["exp", "Work experience, one per line (optional)"], ["projects", "Projects: a title line, then lines starting with - (optional)"], ["coursework", "Relevant coursework, comma separated (optional)"], ["achievements", "Achievements, one per line (optional)"], ["leadership", "Leadership and activities (optional)"]]], ["", "Certificates and contact", [["quals", "Certificates with links, one per line (optional)"], ["phone", "Phone number (10 digits, +91 is added)"], ["portfolio", "Portfolio link (optional)"], ["linkedin", "LinkedIn link (optional)"], ["github", "GitHub link (optional)"]]]];
+    const steps = [["", "What’s your name?", [["name", "Full name"], ["remail", "Email ID for resume"], ["state", "State"], ["city", "City you live in"]]], ["", "Where did you study?", [["degree", "Degree"], ["branch", "Branch"], ["college", "College"], ["edustart", "Course start year"], ["year", "Course end year"], ["cgpa", "CGPA (optional)"]]], ["", "What are your skills?", [["skills", "Tap below or type, separated by commas"]]], ["", "Experience and projects", [["exp", "Work experience, one per line (optional)"], ["projects", "Projects: a title line, then lines starting with - (optional)"], ["coursework", "Relevant coursework, comma separated (optional)"], ["achievements", "Achievements, one per line (optional)"], ["leadership", "Leadership and activities (optional)"]]], ["", "Certificates and contact", [["quals", "Certificates with links, one per line (optional)"], ["phone", "Phone number (10 digits, +91 is added)"], ["portfolio", "Portfolio link (optional)"], ["linkedin", "LinkedIn link (optional)"], ["github", "GitHub link (optional)"]]]];
     const draw = () => {
         nav("reg", { s: step });
         const [icon, title, fields] = steps[step];

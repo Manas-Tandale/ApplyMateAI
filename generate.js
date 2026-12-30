@@ -52,7 +52,7 @@ function build(job, asked, r, jd) {
     const block = (src, ai) => entries(src).flatMap((e, i) => { const w = ai ? arr(ai[i]).filter(x => !copied(x, jd)) : [], b = w.length ? w : e.b; return [e.h, ...b.map(x => "- " + x.replace(/^[-•]\s*/, ""))]; });
     const bul = a => a.map(x => "- " + x.replace(/^[-•]\s*/, ""));
     const sec = [["PROFILE SUMMARY", summary], ["RELEVANT COURSEWORK", [list(db.coursework).join(", ")]], ["EXPERIENCE", block(db.exp, r.experience)], ["PROJECTS", block(db.projects, r.projects)], ["TECHNICAL SKILLS", skillLines], ["EDUCATION", [[db.college, [db.edustart, db.year].filter(Boolean).join(" – ")].filter(Boolean).join(" | "), [[db.degree, db.branch].filter(Boolean).join(" in "), db.cgpa ? "CGPA: " + db.cgpa : ""].filter(Boolean).join(", ")]], ["ACHIEVEMENTS", bul(lines(db.achievements))], ["CERTIFICATIONS", bul(lines(db.quals))], ["EXTRACURRICULAR ACTIVITIES", bul(lines(db.leadership))]].filter(x => x[1].join("").trim());
-    return fit([db.name, [db.city, db.state].filter(Boolean).join(", "), [phone(db.phone), db.email, db.linkedin, db.github, db.portfolio].filter(Boolean).join(" | ")], sec);
+    return fit([db.name, [db.city, db.state].filter(Boolean).join(", "), [phone(db.phone), db.remail, db.linkedin, db.github, db.portfolio].filter(Boolean).join(" | ")], sec);
 }
 function route(t, asked, jd, job) {
     let text = t, score = scoreText(t, asked, jd, job).score, left = asked.filter(x => !has(t, x));

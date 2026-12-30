@@ -7,7 +7,7 @@ function app() {
     root.innerHTML = `<div class="app"><aside><strong>${LOGO}</strong><nav>${[["home", "Home"], ["profile", "Profile"], ["history", "History (" + db.history.length + ")"], ["new", "ATS checker"], ["edit", "Edit resume"], ["news", "Notifications" + (unread().length ? " (" + unread().length + ")" : "")], ["out", "Sign out"]].map(([k, l]) => `<button data-v="${k}" ${k === view ? 'aria-current="page"' : ""}>${l}</button>`).join("")}</nav></aside><main id="main"></main></div>`;
     root.querySelectorAll("[data-v]").forEach(b => b.onclick = async () => { if (b.dataset.v === "out") {
         draft = null;
-        db.editText = "";
+        window.editText = "";
         await Promise.race([save(), new Promise(r => setTimeout(r, 3000))]);
         if (auth)
             await auth.signOut();
@@ -32,17 +32,17 @@ const pages = {
 <p><button id="ea">Edit with AI</button> <button id="eu" class="chip" hidden>Undo AI edit</button> <button id="ed">Download PDF</button></p><p id="em" role="status"></p></div><div class="card"><h3>Preview</h3><div id="ec"></div><div id="ep" class="cv"></div></div>`;
         const box = $("et"), msg = $("em");
         let before = "";
-        box.value = db.editText || "";
+        box.value = window.editText || "";
         let timer;
         const show = () => { clearTimeout(timer); timer = setTimeout(() => renderCV($("ep"), box.value), 400); };
-        box.oninput = () => { db.editText = box.value; show(); };
+        box.oninput = () => { window.editText = box.value; show(); };
         show();
         $("ef").onchange = async () => {
             const f = $("ef").files[0];
             if (!f)
                 return;
             try {
-                box.value = db.editText = (await read(f)).trim();
+                box.value = window.editText = (await read(f)).trim();
                 show();
                 msg.textContent = box.value ? "Check the text, then edit it." : "No text was found. A scanned PDF cannot be read.";
             }
@@ -63,7 +63,7 @@ const pages = {
                 if (typeof r.resume !== "string" || !r.resume.trim())
                     throw new Error("empty");
                 before = old;
-                box.value = db.editText = r.resume;
+                box.value = window.editText = r.resume;
                 $("eu").hidden = false;
                 msg.textContent = "Done. See the changes and preview below.";
                 show();
@@ -75,7 +75,7 @@ const pages = {
             }
             $("ea").disabled = false;
         };
-        $("eu").onclick = () => { box.value = db.editText = before; $("eu").hidden = true; $("ec").innerHTML = ""; show(); };
+        $("eu").onclick = () => { box.value = window.editText = before; $("eu").hidden = true; $("ec").innerHTML = ""; show(); };
         $("ed").onclick = () => {
             if (box.value.trim())
                 pdf(box.value, db.name);
@@ -133,13 +133,12 @@ ${miss.length ? `<div class="card"><h3>Complete your profile</h3><progress max="
         const K = { Education: "degree,branch,college,edustart,year,cgpa", Skills: "skills,coursework", "Work experience": "exp", Projects: "projects", Certifications: "quals", Achievements: "achievements", Activities: "leadership", Links: "linkedin,github,portfolio" };
         const card = (t, b, c = "") => `<section class="card ${c}"><button class="chip pen" data-e="${K[t]}" aria-label="Edit ${t}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg></button><h3>${t}</h3>${b}</section>`;
         const pc = Math.round(100 * (F.length - missingFields().length) / F.length);
-        $("main").innerHTML = `<div class="hero ph"><div class="avatar">${esc((db.name || "?")[0].toUpperCase())}</div><div><h2>${esc(db.name)}</h2><p>${esc([db.branch, db.college].filter(Boolean).join(", "))}</p><p>${esc([db.email, phone(db.phone), [db.city, db.state].filter(Boolean).join(", ")].filter(Boolean).join(" | "))}</p><p>Profile strength ${pc}%</p><progress max="100" value="${pc}"></progress></div><button id="ed">Edit profile</button></div>
+        $("main").innerHTML = `<div class="hero ph"><div class="avatar">${esc((db.name || "?")[0].toUpperCase())}</div><div><h2>${esc(db.name)}</h2><p>${esc([db.branch, db.college].filter(Boolean).join(", "))}</p><p>${esc([db.remail, phone(db.phone), [db.city, db.state].filter(Boolean).join(", ")].filter(Boolean).join(" | "))}</p><p>Profile strength ${pc}%</p><progress max="100" value="${pc}"></progress></div>${db.remail ? "" : '<button class="chip" data-e="remail">+ Add email ID</button>'}<button id="ed">Edit profile</button></div>
 <div class="pgrid">${card("Education", row("Degree", db.degree) + row("Branch", db.branch) + row("College", db.college) + row("Passing year", db.year) + row("CGPA", db.cgpa))}
 ${card("Skills", list(db.skills).map(x => `<span class="tag">${esc(x)}</span>`).join("") || "<p>Not added</p>")}
 ${card("Work experience", show("exp", db.exp), "wide")}${card("Projects", show("projects", db.projects), "wide")}
 ${card("Certifications", show("quals", db.quals))}${card("Achievements", show("achievements", db.achievements))}
 ${card("Activities", row("Leadership", db.leadership))}${card("Links", linkRow("LinkedIn", db.linkedin) + linkRow("GitHub", db.github) + linkRow("Portfolio", db.portfolio))}</div>`;
-        $("main").querySelector(".pgrid").insertAdjacentHTML("afterbegin", `<section class="card"><h3>Contact</h3><div class="info"><span>Email</span><strong>${esc(db.email || "Not added")}</strong></div><div class="info"><span>Phone</span><strong>${esc(db.phone ? phone(db.phone) : "Not added")}</strong></div></section>`);
         $("main").querySelector(".pgrid").insertAdjacentHTML("beforebegin", `<div class="card"><h3>Update from your resume</h3><div id="imp"></div></div>`);
         resumePicker($("imp"), data => {
             const box = $("imp");

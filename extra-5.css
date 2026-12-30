@@ -318,3 +318,14 @@ html body #root:has(>.art){min-height:100vh!important;min-height:100dvh!importan
 #root .path small{display:block;color:#a1a1aa;font-weight:400;margin-top:4px}
 #root .kpis .kpi strong{font-size:2.8rem;display:block}
 .lp header.pg.last::before{background:radial-gradient(50% 55% at 50% 50%,#EA580C38,transparent 70%)!important;animation:none!important}
+
+/* Home hero */
+#root .hh{background:radial-gradient(70% 120% at 100% 0,#ea580c40,transparent 70%),linear-gradient(135deg,#27272a,#1f1f22)!important;border:1px solid #fb923c33!important;border-radius:28px!important;padding:clamp(24px,4vw,52px)!important;box-shadow:0 24px 60px #0006!important;animation:fxrise .6s ease-out}
+#root .hh button{margin:6px 16px 6px 0;transition:transform .2s,box-shadow .2s}
+#root .hh button:hover{transform:translateY(-2px);box-shadow:0 10px 26px #ea580c55}
+#root #go1{background:linear-gradient(90deg,#fdba74,#f97316);border:0;color:#1c1917}
+#root .hh .ring{filter:drop-shadow(0 0 22px #f9731666)}
+#root .path li b{box-shadow:0 0 0 6px #f9731622}
+#root .kpis .kpi strong{background:linear-gradient(180deg,#ffedd5,#fb923c);-webkit-background-clip:text;background-clip:text;color:transparent}
+#root .kpis .kpi:hover{background:#f9731612}
+@keyframes fxrise{from{opacity:0;transform:translateY(14px)}}
