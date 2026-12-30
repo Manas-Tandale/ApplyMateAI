@@ -43,7 +43,7 @@ const isDate = t => /(19|20)\d\d|present/i.test(t) && !URLRE.test(t);
 function parts(l) { const p = l.split("|").map(x => x.trim()).filter(Boolean), date = p.length > 1 && isDate(p[p.length - 1]) ? p.pop() : ""; return { p, date }; }
 function makeDoc(text, tone) {
     const rows = reorder(tidy(String(own(text)).replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/₹/g, "Rs ").replace(/[^\x20-\x7e\xa0-\xff\n–—•]/g, "")).split("\n"));
-    if (TPL().side || TPL().band || db[TPL().image])
+    if (TPL().side || TPL().band || (TPL().photo && db.photo) || (TPL().logo && db.logo))
         return sideDoc(rows, tone);
     const draw = (k, g = 0) => {
         const doc = new jspdf.jsPDF({ unit: "pt", format: "a4" }), L = 40, R = 555;

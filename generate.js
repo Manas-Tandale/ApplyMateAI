@@ -59,6 +59,8 @@ function route(t, asked, jd, job) {
     const steps = [];
     if (score >= 90)
         return `<p class="card"><strong>You are above 90.</strong> ${left.length ? "Still worth preparing: " + esc(left.join(", ")) : ""}</p>`;
+    if (!left.length)
+        return "";
     while (score < 90 && left.length) {
         const best = left.map(x => ({ x, n: scoreText(text + "\n" + x, asked, jd, job).score })).sort((a, b) => b.n - a.n)[0];
         text += "\n" + best.x;
@@ -69,9 +71,8 @@ function route(t, asked, jd, job) {
     return `<div class="card"><h3>Your route to 90</h3><p>Learn these, then add them to your profile:</p><ol>${steps.join("")}</ol>${score < 90 ? "<p>Skills alone reach about " + score + ". Also follow the tips below.</p>" : ""}</div>`;
 }
 function tips(score, asked, found, fix) {
-    const gap = asked.filter(s => !has(evidence(), s) && !(db.learned || {})[s]);
     const items = fix.slice(1).map(x => `<li>${esc(x)}</li>`).join("");
-    return `${bars(fix[0])}${gap.length ? `<p><span class="red">${gap.length} skill(s)</span> are left off your resume until you learn them.</p>` : ""}<h3>How to increase your score</h3><ul>${items || "<li>Your resume already covers what this page checks.</li>"}</ul>`;
+    return `${bars(fix[0])}<h3>How to increase your score</h3><ul>${items || "<li>Your resume already covers what this page checks.</li>"}</ul>`;
 }
 function make(el) {
     loadAI().catch(e => console.warn(e));
