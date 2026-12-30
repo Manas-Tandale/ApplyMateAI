@@ -317,3 +317,4 @@ html body #root:has(>.art){min-height:100vh!important;min-height:100dvh!importan
 #root .path li.ok{border-top-color:#fb923c!important}
 #root .path small{display:block;color:#a1a1aa;font-weight:400;margin-top:4px}
 #root .kpis .kpi strong{font-size:2.8rem;display:block}
+.lp header.pg.last::before{background:radial-gradient(50% 55% at 50% 50%,#EA580C38,transparent 70%)!important;animation:none!important}
