@@ -6,6 +6,11 @@ function app() {
     nav(view);
     root.innerHTML = `<div class="app"><aside><strong>${LOGO}</strong><nav>${[["home", "Home"], ["profile", "Profile"], ["history", "History (" + db.history.length + ")"], ["new", "ATS checker"], ["edit", "Edit resume"], ["news", "Notifications" + (unread().length ? " (" + unread().length + ")" : "")], ["out", "Sign out"]].map(([k, l]) => `<button data-v="${k}" ${k === view ? 'aria-current="page"' : ""}>${l}</button>`).join("")}</nav></aside><main id="main"></main></div>`;
     root.querySelectorAll("[data-v]").forEach(b => b.onclick = async () => { if (b.dataset.v === "out") {
+        if (b.textContent !== "Confirm sign out") {
+            b.textContent = "Confirm sign out";
+            setTimeout(() => { b.textContent = "Sign out"; }, 4000);
+            return;
+        }
         draft = null;
         window.editText = "";
         await Promise.race([save(), new Promise(r => setTimeout(r, 3000))]);

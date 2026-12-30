@@ -330,3 +330,7 @@ html body #root:has(>.art){min-height:100vh!important;min-height:100dvh!importan
 #root .kpis .kpi:hover{background:#f9731612}
 @keyframes fxrise{from{opacity:0;transform:translateY(14px)}}
 .note{position:relative;padding-right:64px!important}.note .x{position:absolute;top:12px;right:12px}
+/* Navigation hover and current page glow */
+#root .app>aside>nav button{border-radius:999px;transition:background .2s,text-shadow .2s,box-shadow .2s}
+#root .app>aside>nav button:hover,#root .app>aside>nav button:focus-visible{background:#f9731612!important;text-shadow:0 0 8px #fb923c66;box-shadow:0 0 10px #f9731626}
+#root .app>aside>nav button[aria-current]{background:#f9731626!important;text-shadow:0 0 12px #fb923ccc;box-shadow:0 0 18px #f9731655}
