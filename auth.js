@@ -212,7 +212,7 @@ function login(mode) {
 }
 function register() {
     let step = 0;
-    const d = { name: db.name || "", degree: "", branch: "", college: "", year: "", skills: "", quals: db.quals || "", linkedin: "", github: "", city: db.city || "", state: db.state || "", cgpa: db.cgpa || "", portfolio: db.portfolio || "", achievements: db.achievements || "", leadership: db.leadership || "", edustart: db.edustart || "", coursework: db.coursework || "", exp: db.exp || "", projects: db.projects || "", phone: db.phone || "" };
+    const d = { name: db.name || "", degree: "", branch: "", college: "", year: "", skills: "", quals: db.quals || "", linkedin: "", github: "", city: db.city || "", state: db.state || "", cgpa: db.cgpa || "", portfolio: db.portfolio || "", remail: db.remail || "", achievements: db.achievements || "", leadership: db.leadership || "", edustart: db.edustart || "", coursework: db.coursework || "", exp: db.exp || "", projects: db.projects || "", phone: db.phone || "" };
     const steps = [["", "What’s your name?", [["name", "Full name"], ["remail", "Email ID for resume"], ["state", "State"], ["city", "City you live in"]]], ["", "Where did you study?", [["degree", "Degree"], ["branch", "Branch"], ["college", "College"], ["edustart", "Course start year"], ["year", "Course end year"], ["cgpa", "CGPA (optional)"]]], ["", "What are your skills?", [["skills", "Tap below or type, separated by commas"]]], ["", "Experience and projects", [["exp", "Work experience, one per line (optional)"], ["projects", "Projects: a title line, then lines starting with - (optional)"], ["coursework", "Relevant coursework, comma separated (optional)"], ["achievements", "Achievements, one per line (optional)"], ["leadership", "Leadership and activities (optional)"]]], ["", "Certificates and contact", [["quals", "Certificates with links, one per line (optional)"], ["phone", "Phone number (10 digits, +91 is added)"], ["portfolio", "Portfolio link (optional)"], ["linkedin", "LinkedIn link (optional)"], ["github", "GitHub link (optional)"]]]];
     const draw = () => {
         nav("reg", { s: step });
@@ -246,7 +246,7 @@ function register() {
                 draw();
                 return;
             }
-            Object.assign(db, { name: d.name, degree: d.degree, branch: d.branch, college: d.college, year: d.year, skills: d.skills, quals: d.quals || "None", linkedin: d.linkedin, github: d.github, exp: d.exp, projects: d.projects, city: d.city, state: d.state, cgpa: d.cgpa, portfolio: d.portfolio, achievements: d.achievements, leadership: d.leadership, edustart: d.edustart, coursework: d.coursework, phone: d.phone, registered: true });
+            Object.assign(db, { remail: d.remail, name: d.name, degree: d.degree, branch: d.branch, college: d.college, year: d.year, skills: d.skills, quals: d.quals || "None", linkedin: d.linkedin, github: d.github, exp: d.exp, projects: d.projects, city: d.city, state: d.state, cgpa: d.cgpa, portfolio: d.portfolio, achievements: d.achievements, leadership: d.leadership, edustart: d.edustart, coursework: d.coursework, phone: d.phone, registered: true });
             save();
             view = "home";
             app();
@@ -260,7 +260,7 @@ function register() {
     };
     choose();
 }
-const F = [["name", "Full name"], ["state", "State"], ["city", "City"], ["degree", "Degree"], ["branch", "Branch"], ["college", "College"], ["edustart", "Course start year"], ["year", "Course end year"], ["skills", "Skills (comma separated)"], ["coursework", "Relevant coursework (comma separated)"], ["exp", "Work experience (one per line)"], ["projects", "Projects (one per line)"], ["quals", "Certificates (one per line)"], ["phone", "Phone number (10 digits, +91 is added)"], ["cgpa", "CGPA"], ["portfolio", "Portfolio link"], ["achievements", "Achievements (one per line)"], ["leadership", "Leadership and activities"], ["linkedin", "LinkedIn"], ["github", "GitHub"]];
+const F = [["name", "Full name"], ["remail", "Email ID for resume"], ["phone", "Phone number (10 digits, +91 is added)"], ["state", "State"], ["city", "City"], ["degree", "Degree"], ["branch", "Branch"], ["college", "College"], ["edustart", "Course start year"], ["year", "Course end year"], ["skills", "Skills (comma separated)"], ["coursework", "Relevant coursework (comma separated)"], ["exp", "Work experience (one per line)"], ["projects", "Projects (one per line)"], ["quals", "Certificates (one per line)"], ["cgpa", "CGPA"], ["portfolio", "Portfolio link"], ["achievements", "Achievements (one per line)"], ["leadership", "Leadership and activities"], ["linkedin", "LinkedIn"], ["github", "GitHub"]];
 function old() { if (!db.v3) {
     if (!db.branch && db.degree && !DEGREES.includes(db.degree)) {
         db.branch = db.degree;

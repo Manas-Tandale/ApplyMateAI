@@ -7,8 +7,8 @@ const YEARS = Array.from({ length: 18 }, (_, i) => String(2015 + i)), MON = "Jan
 const MONTHS = Array.from({ length: (new Date().getFullYear() - 2013) * 12 }, (_, i) => MON[11 - i % 12] + " " + (new Date().getFullYear() + 1 - Math.floor(i / 12)));
 const recommend = g => [...(/civil/i.test(g) ? "AutoCAD,STAAD.Pro,Revit,Surveying,Estimation" : /mechanic|chemical/i.test(g) ? "AutoCAD,SolidWorks,CATIA,ANSYS,MATLAB,Excel" : /electr/i.test(g) ? "C,C++,Embedded Systems,Arduino,MATLAB,IoT,VLSI,PCB Design" : /data|artificial|machine/i.test(g) ? "Python,SQL,Machine Learning,Pandas,NumPy,Statistics,Power BI,Git" : "C,C++,Java,Python,DSA,SQL,HTML,CSS,JavaScript,React,Node.js,Git,DBMS,OOP").split(","), "Communication", "Teamwork", "Problem Solving"];
 const isUrl = v => /^(https?:\/\/)?([\w-]+\.)+[a-z]{2,}(:\d+)?([\/?#]\S*)?$/i.test(v);
-const RULES = { name: v => /^[A-Za-z][A-Za-z .'-]{1,59}$/.test(v), place: v => /^[A-Za-z][A-Za-z .()&-]{1,59}$/.test(v), college: v => /^(?=.*[A-Za-z])[\w .,&'()\/-]{2,100}$/.test(v), words: v => /[A-Za-z]/.test(v), list: v => list(v).every(x => /^(?=.*[A-Za-z])[\w+#.\/&() -]{1,40}$/.test(x)), phone: v => /^(\+?91[ -]?)?[6-9]\d{4}[ -]?\d{5}$/.test(v), cgpa: v => /^(10(\.0{1,2})?|\d(\.\d{1,2})?)$/.test(v), when: v => /^(((Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* )?(19|20)\d\d|Present)$/i.test(v), url: isUrl, linkedin: v => isUrl(v) && /linkedin\.com\//i.test(v), github: v => isUrl(v) && /github\.com\//i.test(v) };
-const RULE_OF = { name: "name", city: "place", degree: "place", branch: "place", college: "college", edustart: "when", year: "when", skills: "list", coursework: "list", phone: "phone", cgpa: "cgpa", portfolio: "url", linkedin: "linkedin", github: "github", leadership: "words" };
+const RULES = { email: v => /^[\w.+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(v), name: v => /^[A-Za-z][A-Za-z .'-]{1,59}$/.test(v), place: v => /^[A-Za-z][A-Za-z .()&-]{1,59}$/.test(v), college: v => /^(?=.*[A-Za-z])[\w .,&'()\/-]{2,100}$/.test(v), words: v => /[A-Za-z]/.test(v), list: v => list(v).every(x => /^(?=.*[A-Za-z])[\w+#.\/&() -]{1,40}$/.test(x)), phone: v => /^(\+?91[ -]?)?[6-9]\d{4}[ -]?\d{5}$/.test(v), cgpa: v => /^(10(\.0{1,2})?|\d(\.\d{1,2})?)$/.test(v), when: v => /^(((Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* )?(19|20)\d\d|Present)$/i.test(v), url: isUrl, linkedin: v => isUrl(v) && /linkedin\.com\//i.test(v), github: v => isUrl(v) && /github\.com\//i.test(v) };
+const RULE_OF = { remail: "email", name: "name", city: "place", degree: "place", branch: "place", college: "college", edustart: "when", year: "when", skills: "list", coursework: "list", phone: "phone", cgpa: "cgpa", portfolio: "url", linkedin: "linkedin", github: "github", leadership: "words" };
 const when = (v, end) => { if (/present/i.test(v))
     return 1e9; const y = v.match(/\d{4}/), m = MON.indexOf(v.slice(0, 3)); return y ? y[0] * 12 + (m < 0 ? (end ? 11 : 0) : m) : 0; };
 function bad(el) {
@@ -22,7 +22,7 @@ function bad(el) {
 }
 function mark(el, no) { const m = el.nextElementSibling; if (m && m.className === "err")
     m.remove(); el.setAttribute("aria-invalid", no); if (no)
-    el.insertAdjacentHTML("afterend", '<small class="err">Enter a valid value</small>'); }
+    el.insertAdjacentHTML("afterend", `<small class="err">${el.dataset.v === "email" ? "Enter an email like name@gmail.com" : el.dataset.v === "phone" ? "Enter a 10-digit mobile number" : "Enter a valid value"}</small>`); }
 const invalid = box => [...box.querySelectorAll("[data-v]")].filter(el => { const no = bad(el); mark(el, no); return no; });
 root.addEventListener("input", e => { const t = e.target, r = t.dataset.v; if (!r)
     return; const strip = { phone: /[^\d+ -]/g, cgpa: /[^\d.]/g, name: /\d/g }[r]; if (strip)
