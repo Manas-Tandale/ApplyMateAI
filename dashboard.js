@@ -7,6 +7,7 @@ function app() {
     root.innerHTML = `<div class="app"><aside><strong>${LOGO}</strong><nav>${[["home", "Home"], ["profile", "Profile"], ["history", "History (" + db.history.length + ")"], ["new", "ATS checker"], ["edit", "Edit resume"], ["news", "Notifications" + (unread().length ? " (" + unread().length + ")" : "")], ["out", "Sign out"]].map(([k, l]) => `<button data-v="${k}" ${k === view ? 'aria-current="page"' : ""}>${l}</button>`).join("")}</nav></aside><main id="main"></main></div>`;
     root.querySelectorAll("[data-v]").forEach(b => b.onclick = async () => { if (b.dataset.v === "out") {
         draft = null;
+        db.editText = "";
         await Promise.race([save(), new Promise(r => setTimeout(r, 3000))]);
         if (auth)
             await auth.signOut();
@@ -88,16 +89,20 @@ const pages = {
         const best = Math.max(0, ...db.history.map(h => h.score)), miss = missingFields(), pc = Math.round(100 * (F.length - miss.length) / F.length), news = unread()[0];
         const Q = ["Describe a project you are proud of.", "What did you learn from a recent mistake?", "How do you learn a new skill?", "Tell me about working in a team.", "Why should we hire you?"], q = Q[new Date().getDate() % Q.length];
         const steps = [["Complete your profile", pc === 100], ["Add a job", !!draft || db.history.length > 0], ["Get your resume", (!!draft && !draft.loading) || db.history.length > 0], ["Practise interviews", db.history.some(h => Object.values(h.done || {}).some(Boolean))]];
-        $("main").innerHTML = `<div class="hh pop"><div><p>Welcome back</p><h1>Hi ${esc(db.name.split(" ")[0])}, ready for your next job?</h1><p>Paste a job description to get a tailored resume and check its score.</p><button id="go1">Build my resume</button> <button class="ghost" data-go="new">Check a resume</button></div><div class="ring" style="--p:${pc}"><span>${pc}%<small>Profile strength</small></span></div></div>
+        $("main").innerHTML = `<div class="hh pop"><div><p class="eyebrow">YOUR CAREER WORKSPACE</p><h1>Welcome, <em>${esc(db.name.split(" ")[0])}.</em><br>Let’s land your next interview.</h1><p>Add a job description and get a resume made for that role, with its ATS score.</p><button id="go1">Create my resume</button> <button class="ghost" data-go="new">Score a resume</button></div><div class="ring" style="--p:${pc}"><span>${pc}%<small>Profile strength</small></span></div></div>
 ${news ? `<div class="card"><strong>New update: ${esc(news.title)}</strong><p>${esc(news.text)}</p><button id="nv" class="chip">See all notifications</button></div>` : ""}
-<ol class="path">${steps.map(([t, ok], n) => `<li class="${ok ? "ok" : ""}"><b>${ok ? "✓" : n + 1}</b>${t}</li>`).join("")}</ol>
-<div class="kpis">${[[db.history.length, "Jobs checked", "history"], [best, "Best score", "history"], [miss.length, "Profile details to add", "profile"]].map(([n, l, v]) => `<button class="kpi" data-go="${v}"><strong>${n}</strong>${l}</button>`).join("")}</div>
+<ol class="path">${steps.map(([t, ok], n) => `<li class="${ok ? "ok" : ""}"><b>${ok ? "✓" : n + 1}</b><span>${t}<small>${["Your details, once", "Paste the description", "Tailored and scored", "Prepare with confidence"][n]}</small></span></li>`).join("")}</ol>
+<div class="kpis">${[[db.history.length, "Applications checked", "history"], [best, "Top ATS score", "history"], [miss.length, "Profile details missing", "profile"]].map(([n, l, v]) => `<button class="kpi" data-go="${v}"><strong>${n}</strong>${l}</button>`).join("")}</div>
 ${miss.length ? `<div class="card"><h3>Complete your profile</h3><progress max="100" value="${pc}"></progress><p>${miss.map(m => `<span class="tag">${esc(m)}</span>`).join("")}</p><button id="cp" class="chip">Add now</button></div>` : ""}
 <div class="card" id="nf"></div>
 <h2>Explore</h2><div class="tiles">${[["new", "Score your resume", "Check it against a job description."], ["edit", "Edit your resume", "Change it with AI and preview it."], ["history", "Interview practice", "Open a past job and prepare its questions."], ["profile", "Your profile", "Keep your details up to date."]].map(([v, h, t]) => `<button class="card tile go" data-go="${v}"><h3>${h}</h3><p>${t}</p></button>`).join("")}</div>`;
         $("main").querySelectorAll("[data-go]").forEach(b => b.onclick = () => { view = b.dataset.go; app(); });
         $("go1").onclick = () => { $("nf").scrollIntoView({ behavior: "smooth" }); $("mj").focus({ preventScroll: true }); };
         make($("nf"));
+        if (news && window.toldId !== news.id) {
+            window.toldId = news.id;
+            popup(news.title, news.text);
+        }
         if ($("nv"))
             $("nv").onclick = () => { view = "news"; app(); };
         if ($("cp"))
@@ -134,6 +139,7 @@ ${card("Skills", list(db.skills).map(x => `<span class="tag">${esc(x)}</span>`).
 ${card("Work experience", show("exp", db.exp), "wide")}${card("Projects", show("projects", db.projects), "wide")}
 ${card("Certifications", show("quals", db.quals))}${card("Achievements", show("achievements", db.achievements))}
 ${card("Activities", row("Leadership", db.leadership))}${card("Links", linkRow("LinkedIn", db.linkedin) + linkRow("GitHub", db.github) + linkRow("Portfolio", db.portfolio))}</div>`;
+        $("main").querySelector(".pgrid").insertAdjacentHTML("afterbegin", `<section class="card"><h3>Contact</h3><div class="info"><span>Email</span><strong>${esc(db.email || "Not added")}</strong></div><div class="info"><span>Phone</span><strong>${esc(db.phone ? phone(db.phone) : "Not added")}</strong></div></section>`);
         $("main").querySelector(".pgrid").insertAdjacentHTML("beforebegin", `<div class="card"><h3>Update from your resume</h3><div id="imp"></div></div>`);
         resumePicker($("imp"), data => {
             const box = $("imp");

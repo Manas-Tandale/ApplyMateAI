@@ -71,7 +71,7 @@ function makeDoc(text, tone) {
                     put(q.length, [0, 0, 0]);
                     doc.setTextColor(0);
                 }
-                down(12.5);
+                down(13.8);
             });
         };
         const font = (st, sz) => { doc.setFont("times", st); doc.setFontSize(sz * k); doc.setTextColor(0); };
@@ -116,13 +116,13 @@ function makeDoc(text, tone) {
             else if (isHead(l)) {
                 sec = l;
                 y += g;
-                down(5);
+                down(10);
                 font("bold", 12);
                 doc.text(title(l), L, y);
                 down(3);
                 doc.setDrawColor(90);
                 doc.line(L, y, R, y);
-                down(13);
+                down(16);
             }
             else if (l.startsWith("- ")) {
                 const s = l.slice(2), m = s.match(URLRE), t = m ? s.replace(m[0], "").replace(/[\s|:–-]+$/, "") : s;

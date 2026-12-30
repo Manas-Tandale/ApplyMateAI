@@ -304,3 +304,16 @@ html body #root:has(>.art){min-height:100vh!important;min-height:100dvh!importan
 #root .hh+* ~ .kpis{gap:0;border-block:1px solid #ffffff1a;margin-bottom:28px}
 #root .kpis .kpi+.kpi{border-left:1px solid #ffffff1a}
 #root .tiles{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+
+/* Home refresh and hiding navigation */
+#root .app>aside>nav{transition:transform .3s,opacity .3s}
+#root .app>aside.off>nav{transform:translateY(-160%);opacity:0}
+#root .hh .eyebrow{color:#fb923c;font-size:.78rem;font-weight:700;letter-spacing:.18em}
+#root .hh h1{font-size:clamp(2rem,4.2vw,3.2rem);line-height:1.15;margin:8px 0 14px}
+#root .hh h1 em{font-family:"Instrument Serif",Georgia,serif;color:#fed7aa;font-weight:400}
+#root .hh button{border-radius:999px;padding:13px 26px}
+#root .path{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px}
+#root .path li{align-items:flex-start;border-top:3px solid #3f3f46!important;border-radius:0!important;padding-top:16px}
+#root .path li.ok{border-top-color:#fb923c!important}
+#root .path small{display:block;color:#a1a1aa;font-weight:400;margin-top:4px}
+#root .kpis .kpi strong{font-size:2.8rem;display:block}
