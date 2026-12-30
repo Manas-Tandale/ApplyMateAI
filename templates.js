@@ -16,6 +16,15 @@ function reorder(rows) {
     rows.slice(3).filter(Boolean).forEach(l => isHead(l) ? secs.push([l]) : (secs[secs.length - 1] || head).push(l));
     return [...head, ...secs.sort((a, b) => at(a) - at(b)).flat()];
 }
+const kindOf = v => /logo/i.test(v) ? "logo" : /photo|picture|person/i.test(v) ? "photo" : "";
+// Templates saved before the photo box existed: look at the saved preview once
+const checked = new Set();
+async function findPicture(m) {
+    checked.add(m.id);
+    const r = await askAI([`This is a resume template. Return JSON {"image":"photo" if it shows a picture of a person, "logo" if it shows a logo, else "","round":true if that picture is a circle}.`, { inlineData: { mimeType: "image/jpeg", data: m.pic.split(",")[1] } }]);
+    m.tpl.image = kindOf(r.image);
+    m.tpl.round = !!r.round;
+}
 // AI output is untrusted: keep only known values
 function cleanTpl(r) {
     const hex = v => /^#[0-9a-f]{6}$/i.test(v) ? v : "";
@@ -23,7 +32,7 @@ function cleanTpl(r) {
     const secs = (Array.isArray(r.sections) ? r.sections : []).filter(s => s && KEYS.includes(s.key));
     if (r.error || !secs.length)
         throw new Error("This does not look like a resume template.");
-    return { font: ["times", "helvetica", "courier"].includes(r.font) ? r.font : "times", align: r.align === "left" ? "left" : "center", color: dark(r.color), line: hex(r.line), upper: !!r.upper, side: ["left", "right"].includes(r.side) ? r.side : "", sideBg: hex(r.sideColor), band: hex(r.bandColor), timeline: !!r.timeline, image: ["photo", "logo"].includes(r.image) ? r.image : "", round: !!r.round, sideKeys: [...secs.filter(s => s.side).map(s => s.key), ...KEYS.filter(k => /SKILLS|COURSE|ACHIEVE|CERTIF|EXTRA/.test(k) && !secs.some(s => s.key === k))], order: secs.map(s => s.key), names: Object.fromEntries(secs.map(s => [s.key, String(s.name || "").replace(/[^A-Za-z0-9 &\/-]/g, "").slice(0, 40)])) };
+    return { font: ["times", "helvetica", "courier"].includes(r.font) ? r.font : "times", align: r.align === "left" ? "left" : "center", color: dark(r.color), line: hex(r.line), upper: !!r.upper, side: ["left", "right"].includes(r.side) ? r.side : "", sideBg: hex(r.sideColor), band: hex(r.bandColor), timeline: !!r.timeline, image: kindOf(r.image), round: !!r.round, sideKeys: [...secs.filter(s => s.side).map(s => s.key), ...KEYS.filter(k => /SKILLS|COURSE|ACHIEVE|CERTIF|EXTRA/.test(k) && !secs.some(s => s.key === k))], order: secs.map(s => s.key), names: Object.fromEntries(secs.map(s => [s.key, String(s.name || "").replace(/[^A-Za-z0-9 &\/-]/g, "").slice(0, 40)])) };
 }
 async function readTemplate(file) {
     if (!/^(application\/pdf|image\/(png|jpeg|webp))$/.test(file.type) || file.size > 4e6)
@@ -221,7 +230,19 @@ make = function (el) {
         $("up").innerHTML = kind ? `<label>Upload your ${kind}<input type="file" accept=".png,.jpg,.jpeg,.webp"></label><p>Saved to your account. It is not sent to AI.</p>${have ? `<img src="${esc(have.data)}" alt="Your ${kind}" width="90"> <button type="button" class="chip" data-rm>Remove</button>` : ""}<p id="pm" aria-live="polite"></p>` : "";
     };
     const use = k => { db.tpl = k; open = k.startsWith("my:"); save(); draw(); if (draft && !draft.loading && $("res").innerHTML)
-        result(); };
+        result(); check(); };
+    const check = () => {
+        const m = mine().find(m => "my:" + m.id === db.tpl);
+        if (!m || m.tpl.image !== undefined || checked.has(m.id))
+            return;
+        const say = t => { if ($("tm"))
+            $("tm").textContent = t; };
+        say("Checking this template for a photo or logo…");
+        findPicture(m).then(() => { say(""); if (db.tpl === "my:" + m.id && $("tp"))
+            use(db.tpl);
+        else
+            save(); }).catch(e => { checked.delete(m.id); say("Could not check this template: " + e.message); });
+    };
     $("tp").onclick = e => { const b = e.target.closest("button"); if (!b)
         return; if (b.dataset.t)
         use(b.dataset.t);
@@ -267,4 +288,5 @@ make = function (el) {
     };
     ["mj", "md"].forEach(i => $(i).addEventListener("input", draw));
     draw();
+    check();
 };
