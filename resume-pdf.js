@@ -45,7 +45,7 @@ function makeDoc(text, tone) {
     const rows = reorder(tidy(String(own(text)).replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/₹/g, "Rs ").replace(/[^\x20-\x7e\xa0-\xff\n–—•]/g, "")).split("\n"));
     if (TPL().table)
         return tableDoc(rows, tone);
-    if (TPL().side || TPL().band || (TPL().photo && db.photo) || (TPL().logo && db.logo))
+    if (TPL().side || TPL().band || (TPL().photo && db.photo) || TPL().logoPic)
         return sideDoc(rows, tone);
     const draw = (k, g = 0) => {
         const doc = new jspdf.jsPDF({ unit: "pt", format: "a4" }), L = 40, R = 555;
