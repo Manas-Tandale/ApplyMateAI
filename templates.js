@@ -505,7 +505,7 @@ make = function (el) {
     const draw = () => {
         const own = mine().some(m => "my:" + m.id === db.tpl), now = TEMPLATES[db.tpl] ? db.tpl : "classic";
         $("tp").innerHTML = Object.entries(TEMPLATES).map(([k, t]) => `<button type="button" class="chip" data-t="${k}" aria-pressed="${!own && k === now}">${t.label}</button>`).join("") + (mine().length ? `<button type="button" class="chip" data-mine aria-pressed="${own}">My template</button>` : "");
-        $("ml").innerHTML = open ? mine().map(m => `<button type="button" class="chip" data-t="my:${+m.id}" aria-pressed="${"my:" + m.id === db.tpl}"><img src="${esc(m.pic)}" alt="" width="100" style="display:block">${esc(m.name)}</button>`).join("") : "";
+        $("ml").innerHTML = open ? mine().map(m => `<span style="position:relative;display:flex"><button type="button" class="chip" style="padding-right:48px" data-t="my:${+m.id}" aria-pressed="${"my:" + m.id === db.tpl}"><img src="${esc(m.pic)}" alt="" width="100" style="display:block">${esc(m.name)}</button><button type="button" class="chip" data-del="${+m.id}" aria-label="Delete template ${esc(m.name)}" style="position:absolute;top:6px;right:12px;margin:0;padding:4px 10px">✕</button></span>`).join("") : "";
         const kinds = ["photo", "logo"].filter(k => TPL()[k]);
         $("up").innerHTML = kinds.map(k => `<label>Upload ${k === "photo" ? "your photo" : "company logo"}<input type="file" data-k="${k}" accept=".png,.jpg,.jpeg,.webp"></label><p>${k === "photo" ? "Your photo is sent to Google's AI to crop it, and saved to your account." : "Saved to your account. It is not sent to AI."}</p>${db[k] ? `<img src="${esc(db[k].data)}" alt="Your ${k}" width="90"> <button type="button" class="chip" data-rm="${k}">Remove</button>` : ""}`).join("") + (kinds.length ? `<p id="pm" aria-live="polite"></p>` : "");
     };
@@ -530,8 +530,26 @@ make = function (el) {
         open = !open;
         draw();
     } };
-    $("ml").onclick = e => { const b = e.target.closest("[data-t]"); if (b)
-        use(b.dataset.t); };
+    $("ml").onclick = e => {
+        const x = e.target.closest("[data-del]"), b = e.target.closest("[data-t]");
+        if (x && x.textContent === "✕") { // the first tap asks, the second deletes
+            x.textContent = "Delete?";
+            setTimeout(() => x.textContent = "✕", 4000);
+        }
+        else if (x) {
+            const gone = "my:" + x.dataset.del;
+            db.mine = mine().filter(m => "my:" + m.id !== gone);
+            if (db.tpl === gone)
+                use("classic");
+            else
+                save();
+            open = mine().length > 0;
+            draw();
+            $("tm").textContent = "Template deleted.";
+        }
+        else if (b)
+            use(b.dataset.t);
+    };
     $("up").onchange = async (e) => {
         const file = e.target.files[0], kind = e.target.dataset.k;
         if (!file)
