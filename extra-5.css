@@ -334,3 +334,6 @@ html body #root:has(>.art){min-height:100vh!important;min-height:100dvh!importan
 #root .app>aside>nav button{border-radius:999px;transition:background .2s,text-shadow .2s,box-shadow .2s}
 #root .app>aside>nav button:hover,#root .app>aside>nav button:focus-visible{background:#f9731612!important;text-shadow:0 0 8px #fb923c66;box-shadow:0 0 10px #f9731626}
 #root .app>aside>nav button[aria-current]{background:#f9731626!important;text-shadow:0 0 12px #fb923ccc;box-shadow:0 0 18px #f9731655}
+#root .app>aside>.xd{position:absolute;top:24px;right:clamp(16px,3vw,48px);padding:10px 18px;border-radius:999px;border:1px solid #fb923c88;color:#fdba74;font-weight:700;font-size:.9rem;text-decoration:none;white-space:nowrap}
+#root .app>aside>.xd:hover{background:#f9731618}
+@media (max-width:1400px){#root .app>aside>.xd{position:static;display:block;width:fit-content;margin:10px auto 0}}

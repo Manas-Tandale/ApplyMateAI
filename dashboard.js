@@ -4,7 +4,7 @@ function app() {
     signed = true;
     regGo = null;
     nav(view);
-    root.innerHTML = `<div class="app"><aside><strong>${LOGO}</strong><nav>${[["home", "Home"], ["profile", "Profile"], ["history", "History (" + db.history.length + ")"], ["new", "ATS checker"], ["edit", "Edit resume"], ["news", "Notifications" + (unread().length ? " (" + unread().length + ")" : "")], ["out", "Sign out"]].map(([k, l]) => `<button data-v="${k}" ${k === view ? 'aria-current="page"' : ""}>${l}</button>`).join("")}</nav></aside><main id="main"></main></div>`;
+    root.innerHTML = `<div class="app"><aside><strong>${LOGO}</strong><nav>${[["home", "Home"], ["profile", "Profile"], ["history", "History (" + db.history.length + ")"], ["new", "ATS checker"], ["edit", "Edit resume"], ["news", "Notifications" + (unread().length ? " (" + unread().length + ")" : "")], ["out", "Sign out"]].map(([k, l]) => `<button data-v="${k}" ${k === view ? 'aria-current="page"' : ""}>${l}</button>`).join("")}</nav><a class="xd" href="applymate-extension.zip" download>${localStorage.getItem("applymateExt") ? "✓ Downloaded" : "⤓ Get extension"}</a></aside><main id="main"></main></div>`;
     root.querySelectorAll("[data-v]").forEach(b => b.onclick = async () => { if (b.dataset.v === "out") {
         if (b.textContent !== "Confirm sign out") {
             b.textContent = "Confirm sign out";
@@ -342,3 +342,11 @@ async function renderCV(el, text) {
         if (el.run === run) el.replaceChildren(...pages);
     } catch (e) { el.textContent = "Preview could not be shown."; }
 }
+
+document.addEventListener("click", e => {
+    const a = e.target.closest(".xd");
+    if (!a) return;
+    try { localStorage.setItem("applymateExt", "1"); } catch (x) { }
+    a.textContent = "✓ Downloaded";
+    popup("Extension downloaded", "Right-click the file and choose Extract All. Open chrome://extensions, turn on Developer mode, click Load unpacked and select the extracted folder.");
+});

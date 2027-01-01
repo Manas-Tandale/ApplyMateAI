@@ -281,6 +281,7 @@ function old() { if (!db.v3) {
 } }
 // ADMIN: to announce something, add it at the TOP with the next id number, then push to Git.
 const UPDATES = [
+    { id: 8, date: "1 Jan 2027", title: "Chrome extension is here", text: "Download it from your home page to see your skill match on job sites." },
     { id: 7, date: "30 Dec 2026", title: "What’s new in ApplyMate AI", text: "A redesigned home page, resume preview in Edit resume and History, your email in Profile and better resume spacing." },
     { id: 6, date: "26 Dec 2026", title: "New home screen", text: "A fresh home page, separate degree and branch, and a clearer loading view while your resume is made." },
     { id: 5, date: "26 Dec 2026", title: "Easier profile and exact resume preview", text: "Pick from dropdowns, add several experiences, and see your resume exactly as it will download." },
