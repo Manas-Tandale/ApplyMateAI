@@ -1,6 +1,8 @@
 // @ts-nocheck
 // Paste your Firebase web config here. While apiKey is empty the page runs in demo mode.
 const firebaseConfig = { apiKey: "AIzaSyAsXOCjlYpyWUNz3-bDfeZM7v8Npu7GWFE", authDomain: "applymateai-de1c0.firebaseapp.com", projectId: "applymateai-de1c0", appId: "1:749971957413:web:1983c539de023450d24f4c" };
+if (window.pdfjsLib)
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 const auth = firebaseConfig.apiKey && window.firebase ? (firebase.initializeApp(firebaseConfig), firebase.auth()) : null;
 const isIn = u => !!u;
 const prov = id => { const a = firebase.auth, p = id === "google.com" ? new a.GoogleAuthProvider() : id === "github.com" ? new a.GithubAuthProvider() : new a.OAuthProvider(id); if (id === "oidc.linkedin") {

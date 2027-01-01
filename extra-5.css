@@ -295,7 +295,6 @@ html body #root:has(>.art){min-height:100vh!important;min-height:100dvh!importan
 #root .app>aside{display:contents}
 #root .app>aside>strong{position:absolute;top:24px;left:clamp(16px,3vw,48px);width:auto;margin:0}
 #root .app>aside>nav{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:5;display:flex;flex-wrap:wrap;justify-content:center;gap:2px;width:fit-content;max-width:calc(100% - 20px);margin:14px auto 0;padding:6px 10px;border:1px solid #ffffff24;border-radius:999px;background:#ffffff0a;backdrop-filter:blur(16px)}
-@media (max-width:1200px){#root .app>aside>strong{position:static;display:block;width:fit-content;margin:14px auto 0}#root .app>aside>nav{border-radius:22px}}
 #root .hh{background:none!important;border:0!important;border-bottom:1px solid #ffffff1a!important;border-radius:0!important;padding:40px 0!important;box-shadow:none}
 #root .hh::after{display:none}
 #root .path{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;margin:28px 0}
@@ -336,5 +335,7 @@ html body #root:has(>.art){min-height:100vh!important;min-height:100dvh!importan
 #root .app>aside>nav button[aria-current]{background:#f9731626!important;text-shadow:0 0 12px #fb923ccc;box-shadow:0 0 18px #f9731655}
 #root .app>aside>.xd{position:absolute;top:24px;right:clamp(16px,3vw,48px);padding:10px 18px;border-radius:999px;border:1px solid #fb923c88;color:#fdba74;font-weight:700;font-size:.9rem;text-decoration:none;white-space:nowrap}
 #root .app>aside>.xd:hover{background:#f9731618}
-@media (max-width:1400px){#root .app>aside>.xd{position:static;display:block;width:fit-content;margin:10px auto 0}}
+
 .xsteps{max-width:min(520px,92vw);max-height:85vh;padding:24px;border-radius:20px;border:1px solid #fb923c55;background:#27272a;color:#f4f4f5;line-height:1.6}.xsteps::backdrop{background:#000a}.xsteps li{margin:6px 0}
+@media (max-width:1300px){#root .app>aside>strong{top:14px;left:16px}#root .app>aside>.xd{top:14px;right:16px}#root .app>aside>nav{margin-top:72px;border-radius:22px}}
+@media (max-width:480px){#root .app>aside>strong .logo{height:28px}#root .app>aside>.xd{padding:7px 12px;font-size:.8rem}}
