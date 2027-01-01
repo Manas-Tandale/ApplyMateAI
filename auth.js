@@ -122,7 +122,8 @@ function login(mode) {
     const say = t => { if ($("m"))
         $("m").textContent = t; };
     const errors = { "auth/email-already-in-use": "This email already has an account. Choose Login.", "auth/invalid-credential": "Email or password is incorrect. New here? Choose Sign up.", "auth/invalid-email": "That email ID is not valid.", "auth/weak-password": "Choose a longer password.", "auth/too-many-requests": "Too many attempts. Wait a few minutes and try again.", "auth/unauthorized-domain": "This website is not in Firebase Authorized domains.", "auth/operation-not-allowed": "This sign-in method is not enabled in Firebase.", "auth/popup-closed-by-user": "The sign-in window was closed.", "auth/account-exists-with-different-credential": "This email already has an account. Log in the way you first signed up." };
-    const fail = x => say(errors[x.code] || "That did not work: " + x.message);
+    const alertBox = (t, m) => { say(""); document.querySelector(".pp")?.remove(); popup(t, esc(m)); };
+    const fail = x => alertBox(!up && x.code === "auth/invalid-credential" ? "Incorrect email or password" : up ? "Sign up failed" : "Login failed", errors[x.code] || "That did not work: " + x.message);
     const email = () => $("e").value.trim().toLowerCase();
     $("tl").onclick = () => login("in");
     $("ts").onclick = () => login("up");
@@ -155,7 +156,7 @@ function login(mode) {
     const submit = async () => {
         const e = email(), w = $("pw").value;
         if (!/^\S+@\S+\.\S+$/.test(e) || w.length < 6) {
-            say("Enter a valid email and a password of at least 6 characters.");
+            alertBox(up ? "Check your details" : "Incorrect email or password", "Enter a valid email and a password of at least 6 characters.");
             return;
         }
         if (!auth) {
@@ -184,7 +185,8 @@ function login(mode) {
             $("go").disabled = false;
     };
     $("go").onclick = submit;
-    $("e").onkeydown = $("pw").onkeydown = k => { if (k.key === "Enter" && !$("go").disabled)
+    $("e").onkeydown = $("pw").onkeydown = k => { if (k.key !== "Enter")
+        return; k.preventDefault(); if (!$("go").disabled)
         submit(); };
     $("fp").onclick = async () => {
         const e = email();
