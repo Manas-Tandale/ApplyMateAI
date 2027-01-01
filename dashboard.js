@@ -104,11 +104,11 @@ const pages = {
     },
     home() {
         old();
-        const best = Math.max(0, ...db.history.map(h => h.score)), miss = missingFields(), pc = Math.round(100 * (F.length - miss.length) / F.length), news = unread()[0];
+        const best = Math.max(0, ...db.history.map(h => h.score)), miss = missingFields(), pc = Math.round(100 * (F.length - miss.length) / F.length), latest = unread()[0], news = latest && ((db.told || 0) < latest.id || window.toldId === latest.id) ? latest : null, got = !!localStorage.getItem("applymateExt") && news?.id === 8;
         const Q = ["Describe a project you are proud of.", "What did you learn from a recent mistake?", "How do you learn a new skill?", "Tell me about working in a team.", "Why should we hire you?"], q = Q[new Date().getDate() % Q.length];
         const steps = [["Complete your profile", pc === 100], ["Add a job", !!draft || db.history.length > 0], ["Get your resume", (!!draft && !draft.loading) || db.history.length > 0], ["Practise interviews", db.history.some(h => Object.values(h.done || {}).some(Boolean))]];
         $("main").innerHTML = `<div class="hh pop"><div><p class="eyebrow">YOUR CAREER WORKSPACE</p><h1>Welcome, <em>${esc(db.name.split(" ")[0])}.</em><br>Let’s land your next interview.</h1><p>Add a job description and get a resume made for that role, with its ATS score.</p><button id="go1">Create my resume</button> <button class="ghost" data-go="new">Score a resume</button></div><div class="ring" style="--p:${pc}"><span>${pc}%<small>Profile strength</small></span></div></div>
-${news ? `<div class="card"><strong>New update: ${esc(news.title)}</strong><p>${esc(news.text)}</p><button id="nv" class="chip">See all notifications</button></div>` : ""}
+${news ? `<div class="card"><strong>New update: ${esc(news.title)}</strong><p>${esc(got ? "The extension is available and you have already downloaded it." : news.text)}</p><button id="nv" class="chip">See all notifications</button></div>` : ""}
 <ol class="path">${steps.map(([t, ok], n) => `<li class="${ok ? "ok" : ""}"><b>${ok ? "✓" : n + 1}</b><span>${t}<small>${["Your details, once", "Paste the description", "Tailored and scored", "Prepare with confidence"][n]}</small></span></li>`).join("")}</ol>
 <div class="kpis">${[[db.history.length, "Applications checked", "history"], [best, "Top ATS score", "history"], [miss.length, "Profile details missing", "profile"]].map(([n, l, v]) => `<button class="kpi" data-go="${v}"><strong>${n}</strong>${l}</button>`).join("")}</div>
 ${miss.length ? `<div class="card"><h3>Complete your profile</h3><progress max="100" value="${pc}"></progress><p>${miss.map(m => `<span class="tag">${esc(m)}</span>`).join("")}</p><button id="cp" class="chip">Add now</button></div>` : ""}
@@ -119,7 +119,9 @@ ${miss.length ? `<div class="card"><h3>Complete your profile</h3><progress max="
         make($("nf"));
         if (news && window.toldId !== news.id) {
             window.toldId = news.id;
-            popup(news.title, news.text);
+            db.told = news.id;
+            save();
+            popup(news.title, got ? "The extension is available and you have already downloaded it." : news.text);
         }
         if ($("nv"))
             $("nv").onclick = () => { view = "news"; app(); };
