@@ -348,5 +348,11 @@ document.addEventListener("click", e => {
     if (!a) return;
     try { localStorage.setItem("applymateExt", "1"); } catch (x) { }
     a.textContent = "✓ Downloaded";
-    popup("Extension downloaded", "Right-click the file and choose Extract All. Open chrome://extensions, turn on Developer mode, click Load unpacked and select the extracted folder.");
+    const d = document.createElement("dialog");
+    d.className = "xsteps";
+    d.innerHTML = `<h3>Install the ApplyMate extension</h3><ol><li>Open <b>Downloads</b>, right-click <b>applymate-extension.zip</b>, choose <b>Extract All</b> and click <b>Extract</b>.</li><li>In Chrome, type <b>chrome://extensions</b> in the address bar and press Enter.</li><li>Turn on <b>Developer mode</b> (top right).</li><li>Click <b>Load unpacked</b>.</li><li>Select the folder that contains <b>manifest.json</b>. It may look empty, which is normal.</li><li>ApplyMate opens by itself. Sign in, check your skills in Profile and wait a few seconds.</li><li>Open a job on LinkedIn, Naukri, Indeed, Internshala, Unstop, Glassdoor, Foundit or Wellfound.</li></ol><p>Keep the extracted folder. Deleting or moving it stops the extension.</p><button>Got it</button>`;
+    d.querySelector("button").onclick = () => d.remove();
+    d.onclose = () => d.remove();
+    document.body.append(d);
+    d.showModal();
 });

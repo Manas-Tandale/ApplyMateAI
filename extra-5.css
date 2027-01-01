@@ -337,3 +337,4 @@ html body #root:has(>.art){min-height:100vh!important;min-height:100dvh!importan
 #root .app>aside>.xd{position:absolute;top:24px;right:clamp(16px,3vw,48px);padding:10px 18px;border-radius:999px;border:1px solid #fb923c88;color:#fdba74;font-weight:700;font-size:.9rem;text-decoration:none;white-space:nowrap}
 #root .app>aside>.xd:hover{background:#f9731618}
 @media (max-width:1400px){#root .app>aside>.xd{position:static;display:block;width:fit-content;margin:10px auto 0}}
+.xsteps{max-width:min(520px,92vw);max-height:85vh;padding:24px;border-radius:20px;border:1px solid #fb923c55;background:#27272a;color:#f4f4f5;line-height:1.6}.xsteps::backdrop{background:#000a}.xsteps li{margin:6px 0}
