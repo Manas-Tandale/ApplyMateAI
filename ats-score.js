@@ -1,5 +1,19 @@
 // @ts-nocheck
 const lines = t => String(t || "").split("\n").map(x => x.trim()).filter(x => x && x !== "None");
+// Text under Projects, Experience or Internship headings: proof that a skill was actually used.
+function workText(t) {
+    let on = false;
+    return String(t).split("\n").filter(l => {
+        const h = l.trim().replace(/:$/, "");
+        if (/^((academic|personal|key|work|professional|relevant) )?(projects?|experience|internships?)( experience)?$/i.test(h)) {
+            on = true;
+            return false;
+        }
+        if (/^((technical|professional|key|soft) )?(skills|education|profile summary|summary|objective|certifications?|achievements|relevant coursework|coursework|extracurricular activities|languages|interests)$/i.test(h))
+            on = false;
+        return on;
+    }).join("\n");
+}
 function scoreText(t, asked, jd, job) {
     const found = asked.filter(x => has(t, x)), fix = [], need = new Set(asked), jl = String(jd).split("\n"), low = t.toLowerCase();
     const rx = x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -8,19 +22,29 @@ function scoreText(t, asked, jd, job) {
             [a, b].forEach(x => { if (!found.includes(x))
                 need.delete(x); }); }));
     const opt = /preferred|nice to have|good to have|bonus|a plus/i, w = x => /communication|teamwork|problem|analytical/i.test(x) || jl.filter(l => has(l, x)).every(l => opt.test(l)) ? .5 : 1;
+    const work = workText(t), listed = [];
     let total = 0, got = 0, miss = [];
-    need.forEach(x => { total += w(x); if (found.includes(x))
-        got += w(x);
-    else
-        miss.push(x); });
+    need.forEach(x => {
+        total += w(x);
+        if (!found.includes(x))
+            miss.push(x);
+        else if (has(work, x) || /communication|teamwork|problem|analytical/i.test(x))
+            got += w(x);
+        else {
+            got += w(x) * .6;
+            listed.push(x);
+        }
+    });
     const skill = Math.round(45 * got / (total || 1));
     if (miss.length)
         fix.push("Missing keywords: " + miss.join(", ") + ". Add only the ones you really know.");
+    if (listed.length)
+        fix.push("Listed but not shown in any project or experience: " + listed.join(", ") + ". If you have used them, say where.");
     const tw = String(job || "").replace(/^sample:\s*/i, "").split(/,| at |@| [-–|] /)[0].toLowerCase().match(/[a-z]{3,}/g) || [], title = tw.length ? Math.round(10 * tw.filter(x => low.includes(x)).length / tw.length) : 10;
     if (title < 10)
         fix.push("Use the exact job title in your profile summary.");
     const skip = "about their there which while with will have this that from looking candidate required preferred knowledge good experience company location salary apply".split(" ");
-    const words = [...new Set((String(jd).toLowerCase().match(/[a-z]{5,}/g) || []).filter(x => !skip.includes(x)))], word = words.length ? Math.round(10 * Math.min(1, words.filter(x => low.includes(x.slice(0, 6))).length / words.length / .6)) : 0;
+    const words = [...new Set((String(jd).toLowerCase().match(/[a-z]{5,}/g) || []).filter(x => !skip.includes(x)))], word = words.length ? Math.round(10 * Math.min(1, words.filter(x => low.includes(x.slice(0, 6))).length / words.length / .8)) : 0;
     if (word < 8)
         fix.push("Describe your work using more of the job description's wording.");
     let sec = 0;
