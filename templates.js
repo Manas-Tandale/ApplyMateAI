@@ -608,7 +608,7 @@ make = function (el) {
         $("ml").innerHTML = open ? mine().map(m => `<span class="tpl-card"><button type="button" class="chip" data-t="my:${+m.id}" aria-pressed="${"my:" + m.id === db.tpl}"><img src="${esc(m.pic)}" alt=""><span>${esc(m.name)}</span></button><button type="button" class="chip" data-del="${+m.id}" aria-label="Delete template ${esc(m.name)}" >✕</button></span>`).join("") : "";
         delete db.logo; // a logo now comes from the template, not from a separate upload
         const t = TPL();
-        $("up").innerHTML = (t.photo ? `<label>Upload your photo<input type="file" data-k="photo" accept=".png,.jpg,.jpeg,.webp"></label><p>Your photo is sent to Google's AI to crop it, and saved to your account.</p>${db.photo ? `<img src="${esc(db.photo.data)}" alt="Your photo" width="90"> <button type="button" class="chip" data-rm="photo">Remove</button>` : ""}<p id="pm" aria-live="polite"></p>` : "") + (t.logo && !t.logoPic ? `<p>Upload this template again to copy its logo.</p>` : "");
+        $("up").innerHTML = (t.photo ? `<label>Upload your photo<input type="file" data-k="photo" accept=".png,.jpg,.jpeg,.webp"></label><p>Your photo is sent to Google's AI to crop it, and saved to your account.</p>${db.photo ? `<img src="${esc(db.photo.data)}" alt="Your photo" width="90"> <button type="button" class="chip" data-rm="photo">Remove</button>` : ""}<p id="pm" aria-live="polite"></p>` : "") + (t.logo && !t.logoPic ? `<p role="alert">This template was saved without its logo. Delete it with ✕ and upload the same PDF again. You only need to do this once.</p>` : "");
     };
     const use = k => { db.tpl = k; open = k.startsWith("my:"); save(); draw(); if (draft && !draft.loading && $("res").innerHTML)
         result(); check(); };

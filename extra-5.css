@@ -363,3 +363,7 @@ label.tpl-upload{display:block;margin-top:18px}
 label.tpl-upload input{display:block;box-sizing:border-box;width:100%;margin-top:10px;padding:18px;border:1.5px dashed #fb923c77;border-radius:16px;background:#fb923c0a;color:inherit;cursor:pointer}
 label.tpl-upload input:hover{border-color:#fb923c}
 label.tpl-upload input::file-selector-button{margin-right:14px;padding:9px 18px;border:0;border-radius:999px;background:#fb923c;color:#1c1917;font:inherit;font-weight:700;cursor:pointer}
+
+/* Selected template glows (overrides main button.chip's !important border) */
+#root main #ml button.chip[data-t][aria-pressed="true"]{border:2px solid #fb923c!important;background:#fb923c24;box-shadow:0 0 0 3px #fb923c55,0 0 28px 6px #fb923c66}
+#ml button.chip[data-t][aria-pressed="true"] span::before{content:"✓ ";color:#fdba74;font-weight:700}
