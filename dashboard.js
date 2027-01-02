@@ -4,8 +4,7 @@ function app() {
     signed = true;
     regGo = null;
     nav(view);
-    const had = root.querySelector(".xd")?.textContent === "✓ Installed";
-    root.innerHTML = `<div class="app"><aside><strong>${LOGO}</strong><nav>${[["home", "Home"], ["profile", "Profile"], ["history", "History (" + db.history.length + ")"], ["new", "ATS checker"], ["edit", "Edit resume"], ["news", "Notifications" + (unread().length ? " (" + unread().length + ")" : "")], ["out", "Sign out"]].map(([k, l]) => `<button data-v="${k}" ${k === view ? 'aria-current="page"' : ""}>${l}</button>`).join("")}</nav><a class="xd" href="applymate-extension.zip" download>${had ? "✓ Installed" : localStorage.getItem("applymateExt") ? "✓ Downloaded" : "⤓ Get extension"}</a></aside><main id="main"></main></div>`;
+    root.innerHTML = `<div class="app"><aside><strong>${LOGO}</strong><nav>${[["home", "Home"], ["profile", "Profile"], ["history", "History (" + db.history.length + ")"], ["new", "ATS checker"], ["edit", "Edit resume"], ["news", "Notifications" + (unread().length ? " (" + unread().length + ")" : "")], ["out", "Sign out"]].map(([k, l]) => `<button data-v="${k}" ${k === view ? 'aria-current="page"' : ""}>${l}</button>`).join("")}</nav><a class="xd" href="applymate-extension.zip" download>${localStorage.getItem("applymateExt") ? "✓ Downloaded" : "⤓ Get extension"}</a></aside><main id="main"></main></div>`;
     root.querySelectorAll("[data-v]").forEach(b => b.onclick = async () => { if (b.dataset.v === "out") {
         if (b.textContent !== "Confirm sign out") {
             b.textContent = "Confirm sign out";
@@ -175,7 +174,6 @@ ${card("Activities", row("Leadership", db.leadership))}${card("Links", linkRow("
         $("main").innerHTML = `<div class="hero"><h2>Application history</h2><p>Every job you have checked, newest first.</p></div>` + (H.length ? `<div class="kpis">${[[H.length, "Jobs checked"], [Math.max(...sc), "Best score"], [Math.round(sc.reduce((a, b) => a + b, 0) / H.length), "Average score"]].map(([n, l]) => `<div class="kpi"><strong>${n}</strong>${l}</div>`).join("")}</div>` + H.map((h, i) => `<div class="hrow"><button class="row" data-i="${i}"><b class="badge">${h.score}</b><span><strong>${esc(h.job)}</strong><small>Checked on ${esc(h.date)}</small><progress max="100" value="${h.score}"></progress></span></button><button class="chip" data-del="${i}">Delete</button></div>`).join("") : `<div class="card"><p>No entries yet. Open the ATS checker to add your first job.</p></div>`);
         document.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { if (b.textContent === "Delete") {
             b.textContent = "Confirm delete";
-            setTimeout(() => { b.textContent = "Delete"; }, 4000);
             return;
         } db.history.splice(+b.dataset.del, 1); save(); app(); });
         document.querySelectorAll("[data-i]").forEach(b => b.onclick = () => detail(db.history[b.dataset.i]));
@@ -183,8 +181,8 @@ ${card("Activities", row("Leadership", db.leadership))}${card("Links", linkRow("
     new(el = $("main")) {
         el.innerHTML = `<h2>Check a new job</h2><label>① Job title and company<input id="j" placeholder="Frontend Intern, Acme"></label><label>② Job description<textarea id="d" rows="7" placeholder="Paste it here and watch the skills appear"></textarea></label><button id="sm" class="chip">Try a sample</button><div id="live" aria-live="polite"></div><label class="drop" id="dz">③ <span id="fn">Drop your resume here or tap to choose (PDF or TXT)</span><input id="f" type="file" accept=".pdf,.txt"></label><button id="b">Check my score </button><p id="m" aria-live="polite"></p>`;
         const live = () => {
-            const a = pool().filter(x => has($("d").value, x)), mine = String(db.skills || ""), n = a.filter(x => has(mine, x)).length;
-            $("live").innerHTML = a.length ? `<p><strong>Your profile has ${n} of ${a.length} skills spotted</strong></p><progress max="${a.length}" value="${n}"></progress><p>${a.map(x => has(mine, x) ? `<span class="tag">${esc(x)}</span>` : `<span class="tag miss">${esc(x)}</span>`).join("")}</p>` : "";
+            const a = pool().filter(x => has($("d").value, x)), mine = list(db.skills).map(x => x.toLowerCase()), n = a.filter(x => mine.includes(x.toLowerCase())).length;
+            $("live").innerHTML = a.length ? `<p><strong>Your profile has ${n} of ${a.length} skills spotted</strong></p><progress max="${a.length}" value="${n}"></progress><p>${a.map(x => mine.includes(x.toLowerCase()) ? `<span class="tag">${esc(x)}</span>` : `<span class="tag miss">${esc(x)}</span>`).join("")}</p>` : "";
         };
         $("d").oninput = live;
         $("sm").onclick = () => { $("j").value = "Sample: Frontend Intern"; $("d").value = "We need an intern with React, JavaScript, HTML, CSS, Git and teamwork."; live(); };
@@ -348,14 +346,17 @@ async function renderCV(el, text) {
 }
 
 document.addEventListener("click", e => {
-    const a = e.target.closest(".xd");
-    if (!a) return;
-    if (a.textContent === "✓ Installed") { e.preventDefault(); return; }
-    try { localStorage.setItem("applymateExt", "1"); } catch (x) { }
-    a.textContent = "✓ Downloaded";
+    const a = e.target.closest("a.xd");
+    if (!a || a.closest(".xsteps"))
+        return;
+    e.preventDefault();
     const d = document.createElement("dialog");
     d.className = "xsteps";
-    d.innerHTML = `<h3>Install the ApplyMate extension</h3><ol><li>Open <b>Downloads</b>, right-click <b>applymate-extension.zip</b>, choose <b>Extract All</b> and click <b>Extract</b>.</li><li>In Chrome, type <b>chrome://extensions</b> in the address bar and press Enter.</li><li>Turn on <b>Developer mode</b> (top right).</li><li>Click <b>Load unpacked</b>.</li><li>Select the folder that contains <b>manifest.json</b>. It may look empty, which is normal.</li><li>ApplyMate opens by itself. Sign in, check your skills in Profile and wait a few seconds.</li><li>Open a job on LinkedIn, Naukri, Indeed, Internshala, Unstop, Glassdoor, Foundit or Wellfound.</li></ol><p>Keep the extracted folder. Deleting or moving it stops the extension.</p><button>Got it</button>`;
+    d.innerHTML = `<h3>Install the ApplyMate extension</h3><ol><li>Open <b>Downloads</b>, right-click <b>applymate-extension.zip</b>, choose <b>Extract All</b> and click <b>Extract</b>.</li><li>In Chrome, type <b>chrome://extensions</b> in the address bar and press Enter.</li><li>Turn on <b>Developer mode</b> (top right).</li><li>Click <b>Load unpacked</b>.</li><li>Select the folder that contains <b>manifest.json</b>. It may look empty, which is normal.</li><li>ApplyMate opens by itself. Sign in, check your skills in Profile and wait a few seconds.</li><li>Open a job on LinkedIn, Naukri, Indeed, Internshala, Unstop, Glassdoor, Foundit or Wellfound.</li></ol><p>Keep the extracted folder. Deleting or moving it stops the extension.</p><a class="xd" href="applymate-extension.zip" download>⤓ Download extension</a> <button>Close</button>`;
+    d.querySelector("a").onclick = ev => {
+        try { localStorage.setItem("applymateExt", "1"); } catch (x) { }
+        a.textContent = ev.currentTarget.textContent = "✓ Downloaded";
+    };
     d.querySelector("button").onclick = () => d.remove();
     d.onclose = () => d.remove();
     document.body.append(d);
