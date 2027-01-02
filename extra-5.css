@@ -129,7 +129,7 @@ html.story #lf{position:fixed;left:0;right:0;bottom:0;margin:0;padding:6px 0;bac
 .lp .fan.on .box{animation:fxfan .7s calc(var(--i)*.12s) both}
 .lp .fan .box:nth-child(1){rotate:-5deg}.lp .fan .box:nth-child(3){rotate:5deg}
 .lp .orbit .pills{position:relative;width:min(520px,60vw);height:min(360px,48vh)}
-.lp .orbit .pills span{position:absolute;left:50%;top:50%;translate:-50% -50%;animation:fxorbit 18s calc(var(--i)*-3s) linear infinite}
+.lp .orbit .pills span{position:absolute;left:50%;top:50%;translate:-50% -50%;animation:fxorbit 18s calc(var(--i)*-18s/7) linear infinite}
 .lp .pills{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
 .lp .pills span{padding:12px 20px;border-radius:30px;border:1px solid #FB923C;background:#27272A;white-space:nowrap}
 .lp .chips .pills span{font-size:1.3rem;animation:fxbob 2.4s calc(var(--i)*-.6s) ease-in-out infinite}
