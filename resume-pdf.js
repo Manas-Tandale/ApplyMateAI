@@ -110,7 +110,8 @@ function makeDoc(text, tone) {
                 return;
             if (i === 0) {
                 font("bold", 20);
-                doc.text(l.toUpperCase().split(" ").join("  "), TPL().align === "left" ? L : 297.5, y, { align: TPL().align });
+                doc.setTextColor(TPL().ink || "#000000");
+                doc.text(TPL().keepCase ? title(l) : l.toUpperCase().split(" ").join("  "), TPL().align === "left" ? L : 297.5, y, { align: TPL().align });
                 down(18);
             }
             else if (i < 3) {
@@ -163,9 +164,12 @@ function makeDoc(text, tone) {
                 let x = L;
                 font("bold", 10.5);
                 const dw = date ? doc.getTextWidth(date) + 10 : 0;
-                if (date)
+                if (date) {
+                    doc.setTextColor(TPL().ink || "#000000");
                     doc.text(date, R, y, { align: "right" });
-                p.forEach((s, j) => { const url = j > 0 && URLRE.test(s), t = url ? (/github/i.test(s) ? "GitHub Repository" : "Live Link") : s; const deg = sec === "EDUCATION" && !date && p.length === 1; font(deg ? "italic" : j === 0 ? "bold" : j === 1 && !url ? "italic" : "normal", 10.5); const w = doc.getTextWidth((j ? " | " : "") + t); if (x + w > R - dw) {
+                    doc.setTextColor(0);
+                }
+                p.forEach((s, j) => { const url = j > 0 && URLRE.test(s), t = url ? (/github/i.test(s) ? "GitHub Repository" : "Live Link") : s; const deg = sec === "EDUCATION" && !date && p.length === 1; font(deg ? "italic" : j === 0 ? "bold" : j === 1 && !url ? "italic" : "normal", 10.5); if (j && TPL().ink) doc.setTextColor(TPL().ink); const w = doc.getTextWidth((j ? " | " : "") + t); if (x + w > R - dw) {
                     down(12);
                     x = L;
                 } if (j) {

@@ -40,6 +40,40 @@ function cleanTpl(r) {
         throw new Error("This does not look like a resume template.");
     return { ...tableLook(r), font: ["times", "helvetica", "courier"].includes(r.font) ? r.font : "times", align: r.align === "left" ? "left" : "center", color: dark(r.color), line: hex(r.line), upper: !!r.upper, side: ["left", "right"].includes(r.side) ? r.side : "", sideBg: hex(r.sideColor), band: hex(r.bandColor), timeline: !!r.timeline, ...pictures(r), sideKeys: [...secs.filter(s => s.side).map(s => s.key), ...KEYS.filter(k => /SKILLS|COURSE|ACHIEVE|CERTIF|EXTRA/.test(k) && !secs.some(s => s.key === k))], order: secs.map(s => s.key), names: Object.fromEntries(secs.map(s => [s.key, String(s.name || "").replace(/[^A-Za-z0-9 &\/-]/g, "").slice(0, 60)])) };
 }
+// Read colour, logo and name style straight from an uploaded PDF, which is more reliable than the AI's guess
+async function pdfLook(file) {
+    const page = await (await pdfjsLib.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }).promise).getPage(1);
+    const vp = page.getViewport({ scale: 1600 / page.getViewport({ scale: 1 }).width }), c = document.createElement("canvas"), g = c.getContext("2d"), out = {};
+    c.width = vp.width;
+    c.height = vp.height;
+    await page.render({ canvasContext: g, viewport: vp }).promise;
+    const px = g.getImageData(0, 0, c.width, c.height).data, seen = {};
+    const pics = await imageBoxes(page, vp);
+    for (let i = 0; i < px.length; i += 8) {
+        const r = px[i], gr = px[i + 1], b = px[i + 2], x = (i / 4) % c.width, y = Math.floor(i / 4 / c.width);
+        // dark, clearly coloured ink only; skip pictures and plain link blue
+        if (Math.max(r, gr, b) - Math.min(r, gr, b) < 35 || r * .3 + gr * .6 + b * .1 >= 150 || (b > 150 && r < 60 && gr < 100) || pics.some(p => x >= p[0] && x <= p[2] && y >= p[1] && y <= p[3]))
+            continue;
+        const key = [r, gr, b].map(v => v >> 4).join();
+        const s = seen[key] || (seen[key] = [0, 0, 0, 0]);
+        s[0]++; s[1] += r; s[2] += gr; s[3] += b;
+    }
+    const top = Object.values(seen).sort((a, b) => b[0] - a[0])[0];
+    if (top && top[0] > 300)
+        out.color = out.ink = out.line = "#" + top.slice(1).map(v => Math.round(v / top[0]).toString(16).padStart(2, "0")).join("");
+    // a wide picture at the top of the page is a logo (square ones may be a person's photo)
+    const logo = pics.find(p => p[1] < c.height * .15 && (p[2] - p[0]) > (p[3] - p[1]) * 1.4 && (p[2] - p[0]) < c.width / 2);
+    if (logo) {
+        const box = [logo[1] / c.height, logo[0] / c.width, logo[3] / c.height, logo[2] / c.width].map(v => Math.max(0, Math.min(1000, v * 1000)));
+        out.logoPic = await cutLogo(file, box);
+        if (out.logoPic)
+            out.logo = (logo[0] + logo[2]) / 2 < c.width / 2 ? "left" : "right";
+    }
+    const name = (await page.getTextContent()).items.filter(t => t.str.trim().length > 2).sort((a, b) => b.height - a.height)[0];
+    if (name)
+        out.keepCase = name.str !== name.str.toUpperCase();
+    return out;
+}
 async function readTemplate(file) {
     if (!/^(application\/pdf|image\/(png|jpeg|webp))$/.test(file.type) || file.size > 4e6)
         throw new Error("Use a PDF, PNG, JPG or WEBP file under 4 MB.");
@@ -48,6 +82,8 @@ async function readTemplate(file) {
     const tpl = cleanTpl(r);
     if (tpl.logo)
         tpl.logoPic = await cutLogo(file, r.logoBox).catch(e => (console.warn(e), null));
+    if (file.type === "application/pdf")
+        Object.assign(tpl, await pdfLook(file).catch(e => (console.warn(e), {})));
     return tpl;
 }
 async function thumb(file) {
@@ -231,13 +267,13 @@ function sideDoc(rows, tone) {
                         if (date) {
                             doc.setFont(t.font, "normal");
                             doc.setFontSize(9 * k);
-                            doc.setTextColor(color);
+                            doc.setTextColor(t.ink || color);
                             doc.text(date, x + w, y, { align: "right" });
                         }
                         w -= room;
                         write(p[0] || "", 10.5, "bold");
                         w += room;
-                        p.slice(1).forEach(q => URLRE.test(q) ? write(/github/i.test(q) ? "GitHub Repository" : "Live Link", 9.5, "normal", 0, href(q), "#0000b4") : write(q, 9.5, "italic"));
+                        p.slice(1).forEach(q => URLRE.test(q) ? write(/github/i.test(q) ? "GitHub Repository" : "Live Link", 9.5, "normal", 0, href(q), "#0000b4") : write(q, 9.5, "italic", 0, null, t.ink || color));
                     }
                     else
                         write(l, 9.5);
@@ -286,7 +322,7 @@ function sideDoc(rows, tone) {
         w = mw - used.left - used.right;
         y = 52;
         color = ink(t.band);
-        write(String(rows[0]).toUpperCase(), 22, "bold");
+        write(t.keepCase ? title(String(rows[0])) : String(rows[0]).toUpperCase(), 22, "bold", 0, null, t.band ? color : t.ink || color);
         const job = draft && $("rt") ? String(draft.job).split(/,| at |@| [-–|] /)[0] : "";
         if (job)
             write(job.toUpperCase(), 11);
