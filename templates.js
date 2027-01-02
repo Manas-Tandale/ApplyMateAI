@@ -564,12 +564,12 @@ function tableDoc(rows, tone) {
 const baseMake = make;
 make = function (el) {
     baseMake(el);
-    $("mb").insertAdjacentHTML("beforebegin", `<h3>Choose your template</h3><div id="tp"></div><div id="ml" style="display:flex;flex-wrap:wrap;gap:8px"></div><div id="up"></div><label>Or upload your own template (PDF or image)<input type="file" id="tf" accept=".pdf,.png,.jpg,.jpeg,.webp"></label><p id="tm" aria-live="polite"></p>`);
+    $("mb").insertAdjacentHTML("beforebegin", `<h3>Choose your template</h3><div id="tp"></div><div id="ml"></div><div id="up"></div><label class="tpl-upload">Or upload your own template (PDF or image)<input type="file" id="tf" accept=".pdf,.png,.jpg,.jpeg,.webp"></label><p id="tm" aria-live="polite"></p>`);
     let open = String(db.tpl).startsWith("my:");
     const draw = () => {
         const own = mine().some(m => "my:" + m.id === db.tpl), now = TEMPLATES[db.tpl] ? db.tpl : "classic";
         $("tp").innerHTML = Object.entries(TEMPLATES).map(([k, t]) => `<button type="button" class="chip" data-t="${k}" aria-pressed="${!own && k === now}">${t.label}</button>`).join("") + (mine().length ? `<button type="button" class="chip" data-mine aria-pressed="${own}">My template</button>` : "");
-        $("ml").innerHTML = open ? mine().map(m => `<span style="position:relative;display:flex"><button type="button" class="chip" style="padding-right:48px" data-t="my:${+m.id}" aria-pressed="${"my:" + m.id === db.tpl}"><img src="${esc(m.pic)}" alt="" width="100" style="display:block">${esc(m.name)}</button><button type="button" class="chip" data-del="${+m.id}" aria-label="Delete template ${esc(m.name)}" style="position:absolute;top:6px;right:12px;margin:0;padding:4px 10px">✕</button></span>`).join("") : "";
+        $("ml").innerHTML = open ? mine().map(m => `<span class="tpl-card"><button type="button" class="chip" data-t="my:${+m.id}" aria-pressed="${"my:" + m.id === db.tpl}"><img src="${esc(m.pic)}" alt=""><span>${esc(m.name)}</span></button><button type="button" class="chip" data-del="${+m.id}" aria-label="Delete template ${esc(m.name)}" >✕</button></span>`).join("") : "";
         delete db.logo; // a logo now comes from the template, not from a separate upload
         const t = TPL();
         $("up").innerHTML = (t.photo ? `<label>Upload your photo<input type="file" data-k="photo" accept=".png,.jpg,.jpeg,.webp"></label><p>Your photo is sent to Google's AI to crop it, and saved to your account.</p>${db.photo ? `<img src="${esc(db.photo.data)}" alt="Your photo" width="90"> <button type="button" class="chip" data-rm="photo">Remove</button>` : ""}<p id="pm" aria-live="polite"></p>` : "") + (t.logo && !t.logoPic ? `<p>Upload this template again to copy its logo.</p>` : "");
